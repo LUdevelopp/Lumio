@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.4.0">
+<meta name="lumio-version" content="7.5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -239,7 +239,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.4 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.5 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -347,29 +347,38 @@ function loadingProgress(step,phase,detail,fraction=null,count=''){const p=$('#l
 function hideLoading(){loadUI.hidden=true;document.body.classList.remove('loading-lock');$('.app').inert=false;$('#navBottom').inert=false}
 function fmtBytes(n){return n>=1048576?(n/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.round(n/1024).toLocaleString('fr-FR')+' Ko'}
 /* ---------- Parser M3U ---------- */
-function safeMediaURL(value,base){if(!value)return '';try{const u=base?new URL(value,base):new URL(value);return /^(https?|rtmp|rtsp):$/.test(u.protocol)?u.href:''}catch{return ''}}
+function safeMediaURL(value,base){
+ if(!value)return '';
+ try{const u=base?new URL(value,base):new URL(value);return /^(https?|rtmp|rtsp):$/.test(u.protocol)?u.href:''}catch{return ''}
+}
 function createM3UParser(base){
- const out=[],counts=emptyCounts();let cur=null,tail='';
- function push(c){out.push(c);counts[category(c)]++}
+ const out=[],counts=emptyCounts(),result={live:[],movies:[],series:[],sports:[]},groups=new Map(),logos=new Map(),ambiguous=new Set(),pending=[];
+ let cur=null,tail='';
+ function push(c){
+  let group=groups.get(c.group);if(!group){group={region:region(c.group,''),hint:groupHint(c.group)};groups.set(c.group,group)}
+  const kind=detectKind(c,group.hint);c.kind=kind;out.push(c);result[kind].push(c);counts[kind]++;
+  if(kind==='live'||kind==='sports'){if(c.id){const k=c.id.trim().toLowerCase();if(k){if(c.logo){if(logos.has(k)&&logos.get(k)!==c.logo)ambiguous.add(k);else logos.set(k,c.logo)}else pending.push([c,k])}}}
+ }
+ const attrs=/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;
  function line(raw){
   const l=raw.trim();if(!l)return;
-  if(/^#EXTINF:/i.test(l)){
-   const a={};l.replace(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g,(_,k,d,q,b)=>{a[k.toLowerCase()]=d??q??b??'';return ''});
-   let ci=-1,quote='';for(let i=0;i<l.length;i++){const ch=l[i];if(quote){if(ch===quote)quote=''}else if(ch==='"'||ch==="'")quote=ch;else if(ch===','){ci=i;break}}
+  if(l.startsWith('#EXTINF:')||/^#EXTINF:/i.test(l)){
+   let ci=-1,quote='';for(let i=8;i<l.length;i++){const ch=l[i];if(quote){if(ch===quote)quote=''}else if(ch==='"'||ch==="'")quote=ch;else if(ch===','){ci=i;break}}
+   const a={};attrs.lastIndex=0;let m;const header=ci<0?l:l.slice(0,ci);while((m=attrs.exec(header))!==null)a[m[1].toLowerCase()]=m[2]??m[3]??m[4]??'';
    cur={name:(ci>-1?l.slice(ci+1).trim():'')||a['tvg-name']||'Sans nom',logo:safeMediaURL(a['tvg-logo']||a['logo']||a['tvg-icon']||a['poster'],base),group:a['group-title']||'Autres',id:a['tvg-id']||''};
-  }else if(/^#EXTGRP:/i.test(l)){if(cur)cur.group=l.slice(8).trim()||cur.group}
+  }else if(l.startsWith('#EXTGRP:')||/^#EXTGRP:/i.test(l)){if(cur)cur.group=l.slice(8).trim()||cur.group}
   else if(l[0]!=='#'){
    if(cur){const url=safeMediaURL(l,base);if(url){cur.url=url;push(cur)}cur=null}
    else if(/^(https?|rtmp|rtsp):/i.test(l)){const url=safeMediaURL(l);if(url)push({name:l,url,group:'Autres',logo:'',id:''})}
   }
  }
  function feed(chunk,final=false){const data=tail+chunk;let start=0,end;while((end=data.indexOf('\n',start))!==-1){line(data.slice(start,end));start=end+1}tail=data.slice(start);if(final&&tail){line(tail);tail=''}}
- return {out,counts,feed};
+ return {out,counts,result,groups,logos,ambiguous,pending,feed};
 }
 async function parseM3U(text,base){
- const parser=createM3UParser(base),step=262144;
- for(let i=0;i<text.length;i+=step){const end=Math.min(i+step,text.length);parser.feed(text.slice(i,end),end===text.length);displayCounts(parser.counts);loadingProgress(1,'Analyse','Lecture des entrées de la playlist…',end/text.length,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI()}
- loadingProgress(1,'Analyse terminée','Toutes les entrées ont été analysées.',1,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');return parser.out;
+ const parser=createM3UParser(base),step=524288;let last=performance.now();
+ for(let i=0;i<text.length;i+=step){const end=Math.min(i+step,text.length);parser.feed(text.slice(i,end),end===text.length);if(performance.now()-last>=45||end===text.length){displayCounts(parser.counts);loadingProgress(1,'Analyse et classement','Identification des titres et catégories…',end/text.length,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI();last=performance.now()}}
+ return parser;
 }
 
 const DEMO=`#EXTM3U
@@ -383,50 +392,58 @@ https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
 https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8`;
 
 /* ---------- Réseau ---------- */
+const sourceRouteMemory=new Map();
 async function fetchText(url){
- const p=S.proxy,tries=[];
- const blocked=/^http:/i.test(url)&&location.protocol==='https:';
- if(S.relay)tries.push(wrap(url));
- if(blocked)tries.push(url.replace(/^http:/i,'https:'));
- else if(p.mode!=='always')tries.push(url);
- if(p.mode!=='off'&&!S.relay){for(const x of [p.url].filter(Boolean))tries.push(x+encodeURIComponent(url))}
- let err=new Error('Aucune méthode de téléchargement');const errs=[];
- for(const [index,u] of [...new Set(tries)].entries()){
-  const ctl=new AbortController();let timeout;const arm=()=>{clearTimeout(timeout);timeout=setTimeout(()=>ctl.abort(),30000)};arm();
+ const p=S.proxy,tries=[],blocked=/^http:/i.test(url)&&location.protocol==='https:';
+ const add=(mode,address)=>{if(address&&!tries.some(t=>t.address===address))tries.push({mode,address})};
+ if(S.relay&&blocked)add('relay',wrap(url));
+ if(p.mode!=='always'){if(blocked)add('https',url.replace(/^http:/i,'https:'));else add('direct',url)}
+ if(S.relay)add('relay',wrap(url));else if(p.mode!=='off'&&p.url)add('proxy',p.url+encodeURIComponent(url));
+ if(!tries.length&&blocked)add('https',url.replace(/^http:/i,'https:'));
+ let source='';try{source=new URL(url).origin}catch{}
+ const remembered=sourceRouteMemory.get(source),preferred=tries.findIndex(t=>t.mode===remembered);if(preferred>0)tries.unshift(...tries.splice(preferred,1));
+ const errs=[];
+ for(const [index,route] of tries.entries()){
+  const ctl=new AbortController();let timeout;const arm=(ms=30000)=>{clearTimeout(timeout);timeout=setTimeout(()=>ctl.abort(),ms)};arm(15000);
   try{
-   loadingProgress(0,'Connexion','Connexion à la source M3U'+(index?' · nouvelle tentative':'')+'…');const r=await fetch(u,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);
-   const length=Number(r.headers.get('content-length'));const encoding=r.headers.get('content-encoding');const total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,t='';const parser=createM3UParser(url);displayCounts(parser.counts);
+   loadingProgress(0,'Connexion','Connexion à la source M3U'+(index?' · nouvelle tentative':'')+'…');const r=await fetch(route.address,{cache:'no-store',signal:ctl.signal,credentials:'omit'});if(!r.ok)throw new Error('HTTP '+r.status);
+   const length=Number(r.headers.get('content-length')),encoding=r.headers.get('content-encoding'),total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,t='';const parser=createM3UParser(url),started=performance.now();displayCounts(parser.counts);
+   const progress=()=>{displayCounts(parser.counts);const elapsed=Math.max(.1,(performance.now()-started)/1000);loadingProgress(0,'Téléchargement + classement','Détection des titres, chaînes, films et séries en direct…',total&&bytes<=total?Math.min(.99,bytes/total):null,fmtBytes(bytes)+(total&&bytes<=total?' / '+fmtBytes(total):'')+' reçus · '+fmtBytes(bytes/elapsed)+'/s')};
    if(r.body&&r.body.getReader&&typeof TextDecoder!=='undefined'){
-    const reader=r.body.getReader(),decoder=new TextDecoder(),chunks=[];let last=0;
-    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;const decoded=decoder.decode(value,{stream:true});chunks.push(decoded);parser.feed(decoded);if(performance.now()-last>100){last=performance.now();displayCounts(parser.counts);loadingProgress(0,'Téléchargement','Réception du contenu de la playlist…',total&&bytes<=total?Math.min(.99,bytes/total):null,fmtBytes(bytes)+(total&&bytes<=total?' / '+fmtBytes(total):'')+' reçus')}}
+    const reader=r.body.getReader(),decoder=new TextDecoder(),chunks=[];let last=performance.now();
+    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;const decoded=decoder.decode(value,{stream:true});chunks.push(decoded);
+     for(let i=0;i<decoded.length;i+=524288){parser.feed(decoded.slice(i,i+524288));if(performance.now()-last>=100){progress();await yieldUI();last=performance.now()}}
+    }
     const end=decoder.decode();chunks.push(end);parser.feed(end,true);t=chunks.join('');
-   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();t=await r.text();for(let i=0;i<t.length;i+=262144){const end=Math.min(i+262144,t.length);parser.feed(t.slice(i,end),end===t.length);displayCounts(parser.counts);await yieldUI()}}
-   if(!t.includes('#EXT'))throw new Error('Ce lien ne contient pas de playlist M3U');
-   displayCounts(parser.counts);loadingProgress(0,'Source reçue','Téléchargement terminé.',1,bytes?fmtBytes(bytes)+' reçus':'');await yieldUI();return {text:t,channels:parser.out};
-  }catch(e){err=e;errs.push((S.relay&&u.startsWith(S.relay)?'relais':'direct')+': '+(e.name==='AbortError'?'délai dépassé':e.message))}
+   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();t=await r.text();for(let i=0;i<t.length;i+=524288){const end=Math.min(i+524288,t.length);parser.feed(t.slice(i,end),end===t.length);displayCounts(parser.counts);loadingProgress(1,'Analyse et classement','Identification des contenus reçus…',end/t.length);await yieldUI()}}
+   if(!t.includes('#EXT')||!parser.out.length)throw new Error('Ce lien ne contient pas de playlist M3U exploitable');
+   if(source)sourceRouteMemory.set(source,route.mode);displayCounts(parser.counts);loadingProgress(0,'Source reçue','Téléchargement et classement terminés.',1,bytes?fmtBytes(bytes)+' reçus':'');return {text:t,parsed:parser};
+  }catch(e){errs.push(route.mode+': '+(e.name==='AbortError'?'délai dépassé':e.message))}
   finally{clearTimeout(timeout)}
  }
- if(errs.length)err=new Error(errs.join(' | '));throw err;
+ throw new Error(errs.join(' | ')||'Aucune méthode de téléchargement disponible');
 }
 
 /* ---------- Playlists ---------- */
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
 function savePl(){ls.set('playlists',S.playlists);ls.set('active',S.active)}
-async function buildCatalogAsync(ch){
- const result={live:[],movies:[],series:[],sports:[]},groups=new Map(),logos=new Map(),ambiguous=new Set();
- for(let i=0;i<ch.length;i++){const c=ch[i],kind=category(c);if(!groups.has(c.group))groups.set(c.group,{region:region(c.group,'')});result[kind].push(c);if(c.id&&c.logo){const key=c.id.trim().toLowerCase();if(logos.has(key)&&logos.get(key)!==c.logo)ambiguous.add(key);else logos.set(key,c.logo)}if(i%4000===0){loadingProgress(2,'Classement','Organisation des chaînes, films, séries et sports…',i/ch.length,i.toLocaleString('fr-FR')+' / '+ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI()}}
- for(let i=0;i<ch.length;i++){const c=ch[i];if(!c.logo&&c.id&&category(c)==='live'){const k=c.id.trim().toLowerCase();if(!ambiguous.has(k)&&logos.has(k))c.logo=logos.get(k)}if(i%10000===0)await yieldUI()}
- loadingProgress(2,'Classement terminé','Tous les contenus ont été organisés.',1,ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI();return {result,groups};
+async function finishCatalog(parser){
+ const {out:ch,result,groups,logos,ambiguous,pending}=parser;
+ loadingProgress(2,'Finalisation','Les titres et catégories sont déjà classés. Association des logos disponibles…',pending.length?0:1,ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI();
+ let last=performance.now();
+ for(let i=0;i<pending.length;i++){const [c,k]=pending[i];if(!ambiguous.has(k)&&logos.has(k))c.logo=logos.get(k);if(i%2048===0&&performance.now()-last>=45){loadingProgress(2,'Finalisation','Association des logos disponibles…',i/pending.length,ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI();last=performance.now()}}
+ pending.length=0;logos.clear();ambiguous.clear();loadingProgress(2,'Classement terminé','Tous les contenus ont été organisés.',1,ch.length.toLocaleString('fr-FR')+' contenus classés');return {result,groups};
 }
+
 function applyCatalog(ch,built){S.channels=ch;indexedSource=ch;indexed=built.result;groupMeta=built.groups;selectedSeries=null;S.country='Tous';S.group='Tous';S.q='';$('#q').value=''}
 async function addPlaylist({name,url,text,file}){
  if(S.loading)return false;S.loading=true;let success=false,streamed=null;showLoading('import','Ajout de ta playlist');await yieldUI();
  try{
   if(file){loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',null);text=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onprogress=e=>loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',e.lengthComputable?e.loaded/e.total:null,fmtBytes(e.loaded)+' lus');reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Impossible de lire ce fichier'));reader.onabort=()=>reject(new Error('Import annulé'));reader.readAsText(file)})}
-  else if(!text){const downloaded=await fetchText(url);text=downloaded.text;streamed=downloaded.channels}
-  loadingProgress(1,'Analyse',streamed?'Vérification des entrées reçues…':'Lecture du contenu M3U…',streamed?1:0,streamed?streamed.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');await yieldUI();const ch=streamed||await parseM3U(text,url);
+  else if(!text){const downloaded=await fetchText(url);text=downloaded.text;streamed=downloaded.parsed}
+  loadingProgress(1,'Analyse et classement',streamed?'Les entrées ont été classées pendant le téléchargement.':'Identification des titres et catégories…',streamed?1:0,streamed?streamed.out.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');const parsed=streamed||await parseM3U(text,url);const ch=parsed.out;
   if(!ch.length)throw new Error('Aucun contenu trouvé dans cette playlist');
-  const built=await buildCatalogAsync(ch);const id=Date.now().toString(36);
+  const built=await finishCatalog(parsed);const id=Date.now().toString(36);
   if(!name){try{name=url?new URL(url).hostname.replace(/^www\./,''):'Ma playlist'}catch{name='Ma playlist'}}
   loadingProgress(3,'Enregistrement','Sauvegarde locale de ta playlist…',null,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();await idb.set(id,text);
   S.playlists.push({id,name,url:url||null,count:ch.length,updated:Date.now()});S.active=id;applyCatalog(ch,built);savePl();S.view='home';success=true;
@@ -441,8 +458,8 @@ async function activate(id,refresh){
  const p=S.playlists.find(x=>x.id===id);if(!p||S.loading)return false;S.loading=true;let success=false;showLoading(refresh?'refresh':loadMode==='boot'?'boot':'import',refresh?'Actualisation de la playlist':'Chargement de ta bibliothèque');await yieldUI();
  try{
   loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let text=refresh?null:await idb.get(id),downloaded=false,streamed=null;
-  if(!text){if(!p.url)throw new Error('Playlist locale introuvable');const response=await fetchText(p.url);text=response.text;streamed=response.channels;downloaded=true}
-  loadingProgress(1,'Analyse',streamed?'Vérification des entrées reçues…':'Lecture du contenu M3U…',streamed?1:0,streamed?streamed.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');await yieldUI();const ch=streamed||await parseM3U(text,p.url);if(!ch.length)throw new Error('Aucun contenu trouvé dans la playlist');const built=await buildCatalogAsync(ch);
+  if(!text){if(!p.url)throw new Error('Playlist locale introuvable');const response=await fetchText(p.url);text=response.text;streamed=response.parsed;downloaded=true}
+  loadingProgress(1,'Analyse et classement',streamed?'Les entrées ont été classées pendant le téléchargement.':'Identification des titres et catégories…',streamed?1:0,streamed?streamed.out.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');const parsed=streamed||await parseM3U(text,p.url);const ch=parsed.out;if(!ch.length)throw new Error('Aucun contenu trouvé dans la playlist');const built=await finishCatalog(parsed);
   loadingProgress(3,'Enregistrement','Préparation de ta bibliothèque…',null,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(downloaded)await idb.set(id,text);
   applyCatalog(ch,built);p.count=ch.length;if(refresh)p.updated=Date.now();S.active=id;savePl();success=true;
   loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(refresh)toast('Playlist actualisée');
@@ -464,7 +481,10 @@ const CATALOG=['live','movies','series','sports'];
 const countries={"FR":"France","FRA":"France","FRENCH":"Français (langue)","VF":"Français (langue)","VFF":"Français (langue)","EN":"Anglais (langue)","ENG":"Anglais (langue)","ENGLISH":"Anglais (langue)","UK":"Royaume-Uni","GB":"Royaume-Uni","US":"États-Unis","USA":"États-Unis","CA":"Canada","QC":"Québec","BE":"Belgique","CH":"Suisse","ES":"Espagne","ESP":"Espagne","IT":"Italie","ITA":"Italie","DE":"Allemagne","GER":"Allemagne","PT":"Portugal","BR":"Brésil","AR":"Arabe (langue)","LAT":"Amérique latine","LATINO":"Amérique latine","MX":"Mexique","ARG":"Argentine","MA":"Maroc","DZ":"Algérie","TN":"Tunisie","EG":"Égypte","TR":"Turquie","GR":"Grèce","NL":"Pays-Bas","PL":"Pologne","RO":"Roumanie","RU":"Russie","UA":"Ukraine","IN":"Inde","PK":"Pakistan","JP":"Japon","KR":"Corée du Sud","CN":"Chine","AU":"Australie","NZ":"Nouvelle-Zélande","SE":"Suède","NO":"Norvège","DK":"Danemark","FI":"Finlande","IE":"Irlande","AT":"Autriche","AL":"Albanie","BA":"Bosnie-Herzégovine","HR":"Croatie","RS":"Serbie","BG":"Bulgarie","CZ":"Tchéquie","SK":"Slovaquie","HU":"Hongrie","IL":"Israël","SA":"Arabie saoudite","AE":"Émirats arabes unis","QA":"Qatar","AF":"Afghanistan","IR":"Iran","IQ":"Irak","LB":"Liban","SY":"Syrie","JO":"Jordanie","ZA":"Afrique du Sud","NG":"Nigeria","SN":"Sénégal","CM":"Cameroun","CI":"Côte d’Ivoire","CO":"Colombie","CL":"Chili","PE":"Pérou","VE":"Venezuela","TH":"Thaïlande","VN":"Vietnam","PH":"Philippines","ID":"Indonésie","MY":"Malaisie","SG":"Singapour","HK":"Hong Kong","TW":"Taïwan","IS":"Islande","LU":"Luxembourg","MT":"Malte","CY":"Chypre","LT":"Lituanie","LV":"Lettonie","EE":"Estonie"};
 function norm(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function region(g,n){for(const x of [g,n]){const raw=String(x||"").trim();const m=raw.match(/^[\s|[\]()]*([A-Z]{2,7})(?=[\s|[\]():\-]|$)/i);if(m&&countries[m[1].toUpperCase()])return countries[m[1].toUpperCase()];const z=norm(raw);for(const [re,label] of [[/\bfrance\b/,"France"],[/\b(?:united kingdom|royaume.uni|british)\b/,"Royaume-Uni"],[/\b(?:united states|etats.unis)\b/,"États-Unis"],[/\b(?:spain|espagne|espana)\b/,"Espagne"],[/\b(?:germany|allemagne|deutschland)\b/,"Allemagne"],[/\b(?:italy|italie|italia)\b/,"Italie"],[/\b(?:canada|quebec)\b/,"Canada"],[/\b(?:morocco|maroc)\b/,"Maroc"],[/\b(?:algeria|algerie)\b/,"Algérie"],[/\b(?:portugal)\b/,"Portugal"]])if(re.test(z))return label}return "Non renseigné"}
-function category(c){const g=norm(c.group),n=norm(c.name),u=String(c.url||"").split("?")[0];if(/\/series\//i.test(u)||/\b(?:series?|tv shows?|tvshows?|episodes?|saisons?|soap|telenovelas?|dramas?)\b/.test(g)||/\bs\d{1,2}\s*e\d{1,3}\b|\b\d{1,2}x\d{2}\b/i.test(n))return "series";if(/\/movie\//i.test(u)||/\b(?:films?|movies?|cinema|peliculas?|vod|netflix|disney|apple tv|prime video)\b/.test(g))return "movies";if(/\b(?:sports?|football|soccer|basketball|tennis|rugby|motorsport|bein|espn|dazn|eurosport)\b/.test(g+" "+n))return "sports";return "live"}
+function groupHint(group){const g=norm(group);return {series:/\b(?:series?|tv shows?|tvshows?|episodes?|saisons?|soap|telenovelas?|dramas?)\b/.test(g),movies:/\b(?:films?|movies?|cinema|peliculas?|vod|netflix|disney|apple tv|prime video)\b/.test(g),sports:/\b(?:sports?|football|soccer|basketball|tennis|rugby|motorsport|bein|espn|dazn|eurosport)\b/.test(g)}}
+function detectKind(c,hint){const u=String(c.url||'').split(/[?#]/,1)[0];if(/\/series\//i.test(u))return 'series';if(/\/movie\//i.test(u))return 'movies';if(hint.series)return 'series';const n=norm(c.name);if(/\bs\d{1,2}\s*e\d{1,3}\b|\b\d{1,2}x\d{2}\b/.test(n))return 'series';if(hint.movies)return 'movies';if(hint.sports||/\b(?:sports?|football|soccer|basketball|tennis|rugby|motorsport|bein|espn|dazn|eurosport)\b/.test(n))return 'sports';return 'live'}
+function category(c){return ['live','movies','series','sports'].includes(c.kind)?c.kind:detectKind(c,groupHint(c.group))}
+
 let indexedSource=null,indexed=null,groupMeta=new Map();
 function catalog(){
  if(indexedSource===S.channels&&indexed)return indexed;
@@ -572,7 +592,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.4 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.5 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
