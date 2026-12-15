@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.8.0">
+<meta name="lumio-version" content="7.9.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -240,8 +240,8 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="splash-atmosphere" aria-hidden="true"><div class="splash-orb orb-one"></div><div class="splash-orb orb-two"></div><div class="splash-grid"></div></div><div class="loading-shell"><div class="loading-brand"><div class="splash-mark"><div class="splash-ring ring-one"></div><div class="splash-ring ring-two"></div><div class="loading-logo"><svg class="i"><use href="#i-lumio"/></svg></div></div><div class="splash-word">lumio<span>TV · CINÉMA · SÉRIES</span></div></div>
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
- <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 7.8 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Sauvegarde</span><span>Classement</span><span>Vérification</span></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 7.9 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -300,8 +300,8 @@ const ls={get(k,d){try{const v=localStorage.getItem('ltv.'+k);return v?JSON.pars
 
 /* ---------- IndexedDB (cache des playlists) ---------- */
 const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('ltv',1);r.onupgradeneeded=()=>r.result.createObjectStore('pl');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
- async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('pl',m),o=f(t.objectStore('pl'));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})},
- get(k){return this.tx('readonly',s=>s.get(k))},set(k,v){return this.tx('readwrite',s=>s.put(v,k))},del(k){return this.tx('readwrite',s=>s.delete(k))}};
+ async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('pl',m),o=f(t.objectStore('pl'));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('Enregistrement interrompu'))})},
+ get(k){return this.tx('readonly',s=>s.get(k))},set(k,v){return this.tx('readwrite',s=>s.put(v,k))},del(k){return this.tx('readwrite',s=>s.delete(k))},commit(id,payload,library){return this.tx('readwrite',store=>{store.put(payload,id);store.put(library,'__library_v2')})},remove(id,library){return this.tx('readwrite',store=>{store.delete(id);store.put(library,'__library_v2')})}};
 
 /* ---------- État ---------- */
 const S={playlists:ls.get('playlists',[]),active:ls.get('active',null),channels:[],view:'home',group:'Tous',country:'Tous',q:'',
@@ -349,7 +349,7 @@ let loadMode='boot',bootStart=performance.now();
 const emptyCounts=()=>({live:0,movies:0,series:0,sports:0});
 function displayCounts(counts){$('#liveStats').hidden=false;let total=0;for(const [kind,id] of [['live','countLive'],['movies','countMovies'],['series','countSeries'],['sports','countSports']]){total+=counts[kind];$('#'+id).textContent=counts[kind].toLocaleString('fr-FR')}$('#countAll').textContent=total.toLocaleString('fr-FR')}
 function showLoading(mode,title){loadMode=mode;loadUI.hidden=false;displayCounts(emptyCounts());$('#liveStats').hidden=mode==='boot';document.body.classList.add('loading-lock');$('.app').inert=true;$('#navBottom').inert=true;$('#loadingKicker').textContent=mode==='boot'?'DÉMARRAGE':mode==='refresh'?'ACTUALISATION':'IMPORT M3U';$('#loadingTitle').textContent=title;$('#loadingSteps').hidden=true;loadingProgress(-1,'Initialisation','Préparation…',null,'');}
-function loadingProgress(step,phase,detail,fraction=null,count=''){const p=$('#loadingProgress');$('#loadingPhase').textContent=phase;$('#loadingDetail').textContent=detail;$('#loadingCount').textContent=count;if(fraction===null||!Number.isFinite(fraction)){p.removeAttribute('value');$('#loadingPercent').textContent='•••'}else{const percent=Math.round(Math.max(0,Math.min(1,fraction))*100);p.value=percent;$('#loadingPercent').textContent=percent+' %'}const steps=$('#loadingSteps');steps.hidden=step<0;Array.from(steps.children).forEach((el,i)=>{el.classList.toggle('active',i===step);el.classList.toggle('done',i<step)})}
+function loadingProgress(step,phase,detail,fraction=null,count=''){const p=$('#loadingProgress');$('#loadingPhase').textContent=phase;$('#loadingDetail').textContent=detail;$('#loadingCount').textContent=count;if(fraction===null||!Number.isFinite(fraction)){p.removeAttribute('value');$('#loadingPercent').textContent='•••'}else{const f=Math.max(0,Math.min(1,fraction));const ranges=[[0,55],[55,65],[65,98],[98,100]];const range=ranges[step]||[0,99];const percent=step===3&&phase==='Terminé'&&f===1?100:Math.min(99,Math.floor(range[0]+(range[1]-range[0])*f));p.value=percent;$('#loadingPercent').textContent=percent+' %'}const steps=$('#loadingSteps');steps.hidden=step<0;Array.from(steps.children).forEach((el,i)=>{el.classList.toggle('active',i===step);el.classList.toggle('done',i<step)})}
 function hideLoading(){$('#connectionWait').hidden=true;loadUI.hidden=true;document.body.classList.remove('loading-lock');$('.app').inert=false;$('#navBottom').inert=false}
 function fmtBytes(n){return n>=1048576?(n/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.round(n/1024).toLocaleString('fr-FR')+' Ko'}
 /* ---------- Parser M3U ---------- */
@@ -357,12 +357,12 @@ function safeMediaURL(value,base){
  if(!value)return '';
  try{const u=base?new URL(value,base):new URL(value);return /^(https?|rtmp|rtsp):$/.test(u.protocol)?u.href:''}catch{return ''}
 }
-function createM3UParser(base){
+function createM3UParser(base,countOnly=false){
  const out=[],counts=emptyCounts(),result={live:[],movies:[],series:[],sports:[]},groups=new Map(),logos=new Map(),ambiguous=new Set(),pending=[];
  let cur=null,tail='';
  function push(c){
-  let group=groups.get(c.group);if(!group){group={region:region(c.group,''),hint:groupHint(c.group)};groups.set(c.group,group)}
-  const kind=detectKind(c,group.hint);c.kind=kind;out.push(c);result[kind].push(c);counts[kind]++;
+  let group=groups.get(c.group);if(!group){group={name:c.group,region:region(c.group,''),hint:groupHint(c.group)};groups.set(c.group,group)}c.group=group.name;
+  const kind=detectKind(c,group.hint);counts[kind]++;if(countOnly)return;c.kind=kind;out.push(c);result[kind].push(c);
   if(kind==='live'||kind==='sports'){if(c.id){const k=c.id.trim().toLowerCase();if(k){if(c.logo){if(logos.has(k)&&logos.get(k)!==c.logo)ambiguous.add(k);else logos.set(k,c.logo)}else pending.push([c,k])}}}
  }
  const attrs=/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;
@@ -381,9 +381,11 @@ function createM3UParser(base){
  function feed(chunk,final=false){const data=tail+chunk;let start=0,end;while((end=data.indexOf('\n',start))!==-1){line(data.slice(start,end));start=end+1}tail=data.slice(start);if(final&&tail){line(tail);tail=''}}
  return {out,counts,result,groups,logos,ambiguous,pending,feed};
 }
-async function parseM3U(text,base){
+async function parseM3U(source,base){
  const parser=createM3UParser(base),step=524288;let last=performance.now();
- for(let i=0;i<text.length;i+=step){const end=Math.min(i+step,text.length);parser.feed(text.slice(i,end),end===text.length);if(performance.now()-last>=45||end===text.length){displayCounts(parser.counts);loadingProgress(1,'Analyse et classement','Identification des titres et catégories…',end/text.length,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI();last=performance.now()}}
+ const size=typeof source==='string'?source.length:source.size;
+ const decoder=typeof source==='string'?null:new TextDecoder();
+ for(let i=0;i<size;i+=step){const end=Math.min(i+step,size);const part=decoder?decoder.decode(await source.slice(i,end).arrayBuffer(),{stream:end<size}):source.slice(i,end);parser.feed(part,end===size);if(performance.now()-last>=45||end===size){displayCounts(parser.counts);loadingProgress(2,'Analyse et classement','Lecture de la playlist déjà sauvegardée…',end/size,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI();last=performance.now()}}
  return parser;
 }
 
@@ -419,17 +421,17 @@ async function fetchText(url,{patient=false}={}){
  tick();const clock=setInterval(tick,1000);cancelImport=()=>{cancelled=true;ctl.abort()};
   try{
    loadingProgress(0,'Connexion','Le fournisseur peut mettre du temps à préparer une grande playlist'+(index?' · nouvelle tentative':'')+'…');const r=await fetch(route.address,{cache:'no-store',signal:ctl.signal,credentials:'omit'});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}phase='réception';arm();tick();const contentType=r.headers.get('content-type')||'';if(/text\/html/i.test(contentType)){const e=new Error('Réponse HTML');e.invalid=true;throw e}
-   const length=Number(r.headers.get('content-length')),encoding=r.headers.get('content-encoding'),total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,t='';const parser=createM3UParser(route.mode==='https'?secure.href:url),started=performance.now();displayCounts(parser.counts);
+   const length=Number(r.headers.get('content-length')),encoding=r.headers.get('content-encoding'),total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,blob=null,header='';const base=route.mode==='https'?secure.href:url,parser=createM3UParser(base,true),started=performance.now();displayCounts(parser.counts);
    const progress=()=>{displayCounts(parser.counts);const elapsed=Math.max(.1,(performance.now()-started)/1000);loadingProgress(0,'Téléchargement + classement','Détection des titres, chaînes, films et séries en direct…',total&&bytes<=total?Math.min(.99,bytes/total):null,fmtBytes(bytes)+(total&&bytes<=total?' / '+fmtBytes(total):'')+' reçus · '+fmtBytes(bytes/elapsed)+'/s')};
    if(r.body&&r.body.getReader&&typeof TextDecoder!=='undefined'){
     const reader=r.body.getReader(),decoder=new TextDecoder(),chunks=[];let last=performance.now();
-    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;received=bytes;const decoded=decoder.decode(value,{stream:true});chunks.push(decoded);
+    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;received=bytes;const decoded=decoder.decode(value,{stream:true});chunks.push(value);if(header.length<65536)header+=(decoded.slice(0,65536-header.length));
      for(let i=0;i<decoded.length;i+=524288){parser.feed(decoded.slice(i,i+524288));if(performance.now()-last>=100){progress();await yieldUI();last=performance.now()}}
     }
-    const end=decoder.decode();chunks.push(end);parser.feed(end,true);t=chunks.join('');
-   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();t=await r.text();for(let i=0;i<t.length;i+=524288){const end=Math.min(i+524288,t.length);parser.feed(t.slice(i,end),end===t.length);displayCounts(parser.counts);loadingProgress(1,'Analyse et classement','Identification des contenus reçus…',end/t.length);await yieldUI()}}
-   if(!/#EXTM3U|#EXTINF/i.test(t)||!parser.out.length){const e=new Error('Playlist invalide');e.invalid=true;throw e}
-   if(source)sourceRouteMemory.set(source,route.mode);displayCounts(parser.counts);loadingProgress(0,'Source reçue','Téléchargement et classement terminés.',1,bytes?fmtBytes(bytes)+' reçus':'');return {text:t,parsed:parser};
+    const end=decoder.decode();parser.feed(end,true);blob=new Blob(chunks,{type:'application/x-mpegurl'});chunks.length=0;
+   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();blob=await r.blob();const decoder=new TextDecoder();for(let i=0;i<blob.size;i+=524288){const end=Math.min(i+524288,blob.size),part=decoder.decode(await blob.slice(i,end).arrayBuffer(),{stream:end<blob.size});if(header.length<65536)header+=part.slice(0,65536-header.length);parser.feed(part,end===blob.size);displayCounts(parser.counts);await yieldUI()}}
+   if(!/#EXTM3U|#EXTINF/i.test(header)||!Object.values(parser.counts).some(Boolean)){const e=new Error('Playlist invalide');e.invalid=true;throw e}
+   if(source)sourceRouteMemory.set(source,route.mode);displayCounts(parser.counts);loadingProgress(0,'Source reçue','Téléchargement reçu. Sauvegarde en cours…',1,fmtBytes(blob.size)+' reçus');return {blob,base,count:Object.values(parser.counts).reduce((a,b)=>a+b,0)};
   }catch(e){if(cancelled){const err=new Error('Importation annulée.');err.importFailure=true;throw err}errs.push({mode:route.mode,status:e.status||0,invalid:!!e.invalid,timeout:e.name==='AbortError',phase});if((e.status===401||e.status===403)&&route.mode!=='relay'&&route.mode!=='proxy')break}
   finally{clearTimeout(timeout);clearInterval(clock);wait.hidden=true;cancelImport=null}
  }
@@ -439,6 +441,17 @@ async function fetchText(url,{patient=false}={}){
 /* ---------- Playlists ---------- */
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
 function savePl(){ls.set('playlists',S.playlists);ls.set('active',S.active)}
+function libraryState(playlists=S.playlists,active=S.active){return {playlists,active}}
+async function persistLibrary(){await idb.set('__library_v2',libraryState());savePl()}
+async function restoreLibrary(){const saved=await idb.get('__library_v2');if(saved&&Array.isArray(saved.playlists)){S.playlists=saved.playlists;S.active=saved.active;savePl()}}
+function storageError(e){return e?.name==='QuotaExceededError'?'Stockage de l’iPhone insuffisant. Libère de l’espace ou supprime une ancienne playlist.':e?.name==='AbortError'?'Enregistrement interrompu. Réessaie sans quitter Lumio.':e?.message||'Erreur de stockage'}
+async function saveImport(id,payload,meta){
+ const list=[...S.playlists.filter(p=>p.id!==id),meta];
+ await idb.commit(id,payload,libraryState(list,id));
+ S.playlists=list;S.active=id;savePl();
+}
+function resetCatalog(){S.channels=[];indexedSource=null;indexed=null;groupMeta=new Map();selectedSeries=null;seriesCollections=null;seriesIndexSource=null;cur=[];filterSource=null;regionCounts=null;groupCounts=null}
+
 async function finishCatalog(parser){
  const {out:ch,result,groups,logos,ambiguous,pending}=parser;
  loadingProgress(2,'Finalisation','Les titres et catégories sont déjà classés. Association des logos disponibles…',pending.length?0:1,ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI();
@@ -448,42 +461,49 @@ async function finishCatalog(parser){
 }
 
 function applyCatalog(ch,built){S.channels=ch;indexedSource=ch;indexed=built.result;groupMeta=built.groups;selectedSeries=null;S.country='Tous';S.group='Tous';S.q='';$('#q').value=''}
+async function openSaved(p,payload){
+ const raw=payload?.blob||payload;const base=payload?.base||p.url||undefined;
+ if(!(typeof raw==='string'||raw instanceof Blob))throw new Error('Fichier de playlist introuvable');
+ loadingProgress(2,'Analyse et classement','La playlist est enregistrée. Préparation de la bibliothèque…',0);
+ resetCatalog();await yieldUI();
+ const parsed=await parseM3U(raw,base),ch=parsed.out;if(!ch.length)throw new Error('Aucun contenu valide dans le fichier sauvegardé');
+ const built=await finishCatalog(parsed);applyCatalog(ch,built);p.count=ch.length;p.pending=false;S.active=p.id;S.view='home';
+ loadingProgress(3,'Vérification','Confirmation de la sauvegarde…',.5,ch.length.toLocaleString('fr-FR')+' contenus');
+ await persistLibrary();return ch.length;
+}
 async function addPlaylist({name,url,text,file,patient=false}){
- if(S.loading)return false;S.loading=true;let success=false,streamed=null;showLoading('import','Ajout de ta playlist');await yieldUI();
+ if(S.loading)return false;S.loading=true;let success=false,saved=false;showLoading('import','Ajout de ta playlist');await yieldUI();
  try{
-  if(file){loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',null);text=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onprogress=e=>loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',e.lengthComputable?e.loaded/e.total:null,fmtBytes(e.loaded)+' lus');reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Impossible de lire ce fichier'));reader.onabort=()=>reject(new Error('Import annulé'));reader.readAsText(file)})}
-  else if(!text){const downloaded=await fetchText(url,{patient});text=downloaded.text;streamed=downloaded.parsed}
-  loadingProgress(1,'Analyse et classement',streamed?'Les entrées ont été classées pendant le téléchargement.':'Identification des titres et catégories…',streamed?1:0,streamed?streamed.out.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');const parsed=streamed||await parseM3U(text,url);const ch=parsed.out;
-  if(!ch.length)throw new Error('Aucun contenu trouvé dans cette playlist');
-  const built=await finishCatalog(parsed);const id=Date.now().toString(36);
+  let payload,detected=0;
+  if(file){payload={blob:file,base:url||null};loadingProgress(0,'Fichier sélectionné','Préparation de la sauvegarde locale…',1,fmtBytes(file.size))}
+  else if(text){payload={blob:new Blob([text],{type:'application/x-mpegurl'}),base:url||null};text=null}
+  else{const received=await fetchText(url,{patient});payload={blob:received.blob,base:received.base};detected=received.count}
+  const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   if(!name){try{name=url?new URL(url).hostname.replace(/^www\./,''):'Ma playlist'}catch{name='Ma playlist'}}
-  loadingProgress(3,'Enregistrement','Sauvegarde locale de ta playlist…',null,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();await idb.set(id,text);
-  S.playlists.push({id,name,url:url||null,count:ch.length,updated:Date.now()});S.active=id;applyCatalog(ch,built);savePl();S.view='home';success=true;
-  loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,ch.length.toLocaleString('fr-FR')+' contenus importés');await yieldUI();toast(ch.length.toLocaleString('fr-FR')+' contenus importés');
+  const meta={id,name,url:url||null,count:detected,updated:Date.now(),pending:true};
+  loadingProgress(1,'Enregistrement sécurisé','Sauvegarde du fichier avant de charger le catalogue…',null,fmtBytes(payload.blob.size));await yieldUI();
+  await saveImport(id,payload,meta);saved=true;
+  try{localStorage.setItem('ltv.recoveryAttempt',meta.id)}catch{}const count=await openSaved(meta,payload);try{localStorage.removeItem('ltv.recoveryAttempt')}catch{}
+  success=true;render();loadingProgress(3,'Terminé','Playlist enregistrée et bibliothèque disponible.',1,count.toLocaleString('fr-FR')+' contenus importés');await yieldUI();toast(count.toLocaleString('fr-FR')+' contenus importés');
  }catch(e){
-  let m=e.message||'Erreur';if(!e.importFailure&&/Failed to fetch|Load failed|NetworkError|abort|HTTP|délai dépassé/i.test(m))m=(/^http:/i.test(url||'')&&location.protocol==='https:'&&!S.relay)?'Lien HTTP bloqué sur un site HTTPS. Demande une source HTTPS ou importe le fichier M3U.':'Téléchargement impossible : vérifie le lien M3U, la connexion ou les restrictions du serveur.';
-  toast(m,10000);if(url){const box=$('#importError');if(box){box.hidden=false;$('#importErrorText').textContent=m}} 
- }finally{S.loading=false;try{if(success||loadMode==='boot'||!$('#body').innerHTML)render()}finally{hideLoading()}}
+  const m=storageError(e);if(saved){S.view='playlists';toast('Playlist sauvegardée. Tu peux reprendre son analyse. '+m,12000)}else{toast(m,10000);if(url){const box=$('#importError');if(box){box.hidden=false;$('#importErrorText').textContent=m}}}
+ }finally{S.loading=false;try{if(success||saved||!$('#body').innerHTML)render()}finally{hideLoading();loadMode='idle'}}
  return success;
 }
 async function activate(id,refresh){
  const p=S.playlists.find(x=>x.id===id);if(!p||S.loading)return false;S.loading=true;let success=false;showLoading(refresh?'refresh':loadMode==='boot'?'boot':'import',refresh?'Actualisation de la playlist':'Chargement de ta bibliothèque');await yieldUI();
  try{
-  loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let text=refresh?null:await idb.get(id),downloaded=false,streamed=null;
-  if(!text){if(!p.url)throw new Error('Playlist locale introuvable');const response=await fetchText(p.url);text=response.text;streamed=response.parsed;downloaded=true}
-  loadingProgress(1,'Analyse et classement',streamed?'Les entrées ont été classées pendant le téléchargement.':'Identification des titres et catégories…',streamed?1:0,streamed?streamed.out.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');const parsed=streamed||await parseM3U(text,p.url);const ch=parsed.out;if(!ch.length)throw new Error('Aucun contenu trouvé dans la playlist');const built=await finishCatalog(parsed);
-  loadingProgress(3,'Enregistrement','Préparation de ta bibliothèque…',null,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(downloaded)await idb.set(id,text);
-  applyCatalog(ch,built);p.count=ch.length;if(refresh)p.updated=Date.now();S.active=id;savePl();success=true;
-  loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(refresh)toast('Playlist actualisée');
- }catch(e){toast(e.message||'Erreur de chargement',8000)}
+  loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let payload=refresh?null:await idb.get(id);
+  if(!payload){if(!p.url)throw new Error('Playlist locale introuvable');const received=await fetchText(p.url);payload={blob:received.blob,base:received.base};const meta={...p,count:received.count,updated:Date.now(),pending:true};loadingProgress(1,'Enregistrement sécurisé','Sauvegarde de la nouvelle playlist…');await saveImport(id,payload,meta);Object.assign(p,meta);S.playlists=S.playlists.map(x=>x.id===id?p:x)}
+  const count=await openSaved(p,payload);success=true;render();
+  loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,count.toLocaleString('fr-FR')+' contenus');await yieldUI();if(refresh)toast('Playlist actualisée');
+ }catch(e){S.view='playlists';toast(storageError(e),10000)}
  finally{S.loading=false;try{render()}finally{hideLoading();loadMode='idle'}}
  return success;
 }
-
 async function removePlaylist(id){
- S.playlists=S.playlists.filter(p=>p.id!==id);await idb.del(id).catch(()=>{});
- if(S.active===id){S.active=S.playlists[0]?.id||null;S.channels=[];if(S.active)return activate(S.active)}
- savePl();render();
+ const list=S.playlists.filter(p=>p.id!==id),active=S.active===id?(list[0]?.id||null):S.active;
+ try{await idb.remove(id,libraryState(list,active));const changed=S.active===id;S.playlists=list;S.active=active;savePl();if(changed){resetCatalog();if(active)return activate(active)}render()}catch(e){toast(storageError(e),8000)}
 }
 
 /* ---------- Rendu ---------- */
@@ -572,8 +592,8 @@ function renderChips(){
 }
 
 function renderPlaylists(){
- const rows=S.playlists.map(p=>`<div class="plc ${p.id===S.active?'on':''}"><div class="ti"><b>${esc(p.name)}</b><span>${p.count.toLocaleString('fr-FR')} chaînes · ${p.url?esc((()=>{try{return new URL(p.url).hostname}catch{return 'lien'}})()):'fichier local'} · ${new Date(p.updated).toLocaleDateString('fr-FR')}</span></div>
-  ${p.id===S.active?'':`<button class="btn sm g" data-act="use" data-id="${p.id}">Utiliser</button>`}
+ const rows=S.playlists.map(p=>`<div class="plc ${p.id===S.active?'on':''}"><div class="ti"><b>${esc(p.name)}</b><span>${p.pending?'Fichier sauvegardé · analyse à reprendre':p.count.toLocaleString('fr-FR')+' contenus'} · ${p.url?esc((()=>{try{return new URL(p.url).hostname}catch{return 'lien'}})()):'fichier local'} · ${new Date(p.updated).toLocaleDateString('fr-FR')}</span></div>
+  ${p.id===S.active&&!p.pending&&S.channels.length?'':`<button class="btn sm g" data-act="use" data-id="${p.id}">${p.pending?'Reprendre':'Utiliser'}</button>`}
   ${p.url?`<button class="btn sm g" data-act="ref" data-id="${p.id}" aria-label="Actualiser">${ic('ref')}</button>`:''}
   <button class="btn sm d" data-act="del" data-id="${p.id}" aria-label="Supprimer">${ic('trash')}</button></div>`).join('');
  $('#body').innerHTML=`
@@ -606,7 +626,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.8 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.9 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -809,7 +829,7 @@ const APP_VERSION=document.querySelector('meta[name="lumio-version"]').content;
 let checkingUpdate=null,bootComplete=false,updatePending=null,lastUpdateCheck=0;
 function newerVersion(remote,local){if(!/^\d+(?:\.\d+){1,3}$/.test(remote))return false;const a=remote.split('.').map(Number),b=local.split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
 function applyUpdate(version){
- if(!newerVersion(version,APP_VERSION))return false;
+ if(S.loading||!newerVersion(version,APP_VERSION))return false;
  try{const key='ltv.updateAttempt.'+version,previous=Number(sessionStorage.getItem(key)||0);if(Date.now()-previous<30000)return false;sessionStorage.setItem(key,String(Date.now()))}catch{}
  showLoading('boot','Mise à jour de Lumio');loadingProgress(-1,'Nouvelle version','Installation de Lumio '+version+'…');
  const dest=new URL(location.href);dest.searchParams.set('_lumio',version+'-'+Date.now());location.replace(dest.href);return true;
@@ -824,13 +844,13 @@ async function checkAppUpdate(force=false,allowReload=true){
    const url=new URL('./index.html',location.href);url.searchParams.set('_check',String(Date.now()));
    const response=await fetch(url.href,{cache:'no-store',signal:ctl.signal,credentials:'same-origin'});if(!response.ok)return false;
    const html=await response.text();const doc=new DOMParser().parseFromString(html,'text/html');const remote=doc.querySelector('meta[name="lumio-version"]')?.content||'';
-   if(newerVersion(remote,APP_VERSION)){updatePending=remote;if(allowReload&&!S.loading&&!S.cur)return applyUpdate(remote);toast('Lumio '+remote+' disponible. La mise à jour sera appliquée à la prochaine ouverture.',4500)}
+   if(newerVersion(remote,APP_VERSION)){updatePending=remote;if(allowReload&&!bootComplete&&!S.loading&&!S.cur)return applyUpdate(remote);toast('Lumio '+remote+' disponible. La mise à jour sera appliquée à la prochaine ouverture.',4500)}
    return false;
   }catch{return false}finally{clearTimeout(timeout)}
  })();
  try{return await checkingUpdate}finally{checkingUpdate=null}
 }
-function checkOnReturn(){if(!bootComplete||document.visibilityState==='hidden')return;if(updatePending&&!S.loading&&!S.cur&&applyUpdate(updatePending))return;checkAppUpdate()}
+function checkOnReturn(){if(!bootComplete||document.visibilityState==='hidden')return;if(S.loading)return;checkAppUpdate(false,false)}
 document.addEventListener('visibilitychange',checkOnReturn);
 window.addEventListener('pageshow',e=>{if(e.persisted)checkOnReturn()});
 window.addEventListener('online',checkOnReturn);
@@ -843,8 +863,9 @@ window.addEventListener('online',checkOnReturn);
   loadingProgress(-1,'Initialisation','Préparation de ton espace multimédia…');await yieldUI();
   const hp=new URLSearchParams(location.hash.slice(1));const hr=hp.get('relay'),hl=hp.get('pl');
   if(hr)setRelay(hr);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  try{await restoreLibrary()}catch(e){toast('Stockage local : '+storageError(e),8000)}
   render();if(hl){await addPlaylist({name:hp.get('name')||'Mon IPTV',url:hl});return}
-  if(S.active)await activate(S.active);
+  if(S.active){const key='ltv.recoveryAttempt',p=S.playlists.find(x=>x.id===S.active);let attempt=null;try{attempt=localStorage.getItem(key)}catch{}if(p&&attempt===p.id){S.view='playlists';render();toast('Playlist sauvegardée. Appuie sur Reprendre ou Utiliser pour relancer son analyse.',9000);try{localStorage.removeItem(key)}catch{}}else if(p){try{localStorage.setItem(key,p.id)}catch{}await activate(S.active);try{localStorage.removeItem(key)}catch{}}}
   else if(!S.playlists.length){S.view='playlists';render()}
  }catch(e){toast('Impossible de terminer le démarrage. '+(e.message||''),8000)}
  finally{const remaining=1100-(performance.now()-bootStart);if(remaining>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,remaining));hideLoading();loadMode='idle';bootComplete=true}
