@@ -61,9 +61,20 @@ final class LibraryController: UIViewController, WKScriptMessageHandler, WKNavig
               ["https", "http"].contains(scheme), url.host != nil,
               presentedViewController == nil else { return }
         let title = String((body["title"] as? String ?? "Lumio").prefix(180))
-        let player = NativePlayerController(url: url, title: title)
-        player.modalPresentationStyle = .fullScreen
-        present(player, animated: true)
+        let openPlayer = { [weak self] in
+            guard let self = self, self.presentedViewController == nil else { return }
+            let player = NativePlayerController(url: url, title: title)
+            player.modalPresentationStyle = .fullScreen
+            self.present(player, animated: true)
+        }
+        if scheme == "http" {
+            let warning = UIAlertController(title: "Source HTTP non chiffrée", message: "La connexion et les éventuels identifiants ne seront pas protégés par HTTPS. Utilise de préférence une adresse sécurisée fournie par ton service.", preferredStyle: .alert)
+            warning.addAction(UIAlertAction(title: "Annuler", style: .cancel))
+            warning.addAction(UIAlertAction(title: "Lire", style: .default) { _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { openPlayer() }
+            })
+            present(warning, animated: true)
+        } else { openPlayer() }
     }
 }
 
@@ -78,6 +89,8 @@ final class NativePlayerController: UIViewController {
     private var timer: Timer?
     private var started = Date()
     private var manuallyPaused = false
+    private var hasPlayed = false
+    private var timedOut = false
     init(url: URL, title: String) {
         source = url
         mediaTitle = title
@@ -133,6 +146,8 @@ final class NativePlayerController: UIViewController {
         player.media = VLCMedia(url: source)
         started = Date()
         manuallyPaused = false
+        hasPlayed = false
+        timedOut = false
         status.text = "Connexion · VLC natif"
         player.play()
     }
@@ -141,18 +156,26 @@ final class NativePlayerController: UIViewController {
         dismiss(animated: true)
     }
     @objc private func togglePlayback() {
+        if timedOut { restart(); return }
         if player.isPlaying { manuallyPaused = true; player.pause() }
-        else { manuallyPaused = false; player.play() }
+        else { manuallyPaused = false; started = Date(); player.play() }
         refresh()
     }
     @objc private func seek() { if player.isSeekable { player.position = slider.value } }
     private func refresh() {
-        if player.isPlaying {
+        if timedOut {
+            status.text = "Connexion interrompue. Appuie sur Réessayer."
+        } else if player.isPlaying {
+            hasPlayed = true
             status.text = "Lecture active · VLC natif"
         } else if manuallyPaused {
             status.text = "En pause"
-        } else if Date().timeIntervalSince(started) > 20 {
-            status.text = "Lecture non confirmée · vérifie la source ou réessaie."
+        } else if !hasPlayed && Date().timeIntervalSince(started) > 30 {
+            timedOut = true
+            player.stop()
+            status.text = "Connexion interrompue. Appuie sur Réessayer."
+        } else if hasPlayed {
+            status.text = "Lecture interrompue ou mise en mémoire tampon."
         }
         toggle.setTitle(player.isPlaying ? "Pause" : "Lecture", for: .normal)
         slider.isEnabled = player.isSeekable
