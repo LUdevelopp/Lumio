@@ -373,7 +373,7 @@ async function addPlaylist({name,url,text}){
  }catch(e){
   let m=e.message||'Erreur';const det=m;
   if(/Failed to fetch|Load failed|NetworkError|abort|HTTP/i.test(m))m=(/^http:/i.test(url||'')&&location.protocol==='https:'&&!S.relay)?'Lien en http:// bloqué sur un site HTTPS. Configure le Relais dans Réglages (une seule fois), ou importe ton fichier .m3u.':location.protocol==='file:'?'Page ouverte en local : le téléchargement est bloqué. Héberge le fichier (Netlify Drop) ou importe ton .m3u.':'Téléchargement impossible (CORS ou lien refusé). Importe ton fichier .m3u dans « Importer un fichier », ou colle son contenu.';
-  toast(det!==m?m+' ['+det+']':m,12000);
+  toast((det!==m?m+' ['+det+']':m)+' (v6)',12000);
  }
  S.loading=false;render();
 }
