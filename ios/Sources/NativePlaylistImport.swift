@@ -116,12 +116,13 @@ final class NativePlaylistImport: NSObject, WKScriptMessageHandlerWithReply, URL
                     completionHandler: @escaping (URLRequest?) -> Void) {
         // Never downgrade HTTPS or forward a request through a different origin.
         let original = task.originalRequest?.url
+        let previous = response.url ?? task.currentRequest?.url ?? original
         let target = request.url
         let sameHost = original?.host?.lowercased() == target?.host?.lowercased()
-        let originalPort = original?.port ?? (original?.scheme == "http" ? 80 : 443)
+        let originalPort = previous?.port ?? (previous?.scheme == "http" ? 80 : 443)
         let targetPort = target?.port ?? (target?.scheme == "http" ? 80 : 443)
-        let sameOrigin = original?.scheme == target?.scheme && originalPort == targetPort
-        let upgrade = original?.scheme == "http" && target?.scheme == "https" && targetPort == 443
+        let sameOrigin = previous?.scheme == target?.scheme && originalPort == targetPort
+        let upgrade = previous?.scheme == "http" && target?.scheme == "https" && targetPort == 443
         let allowed = sameHost && (sameOrigin || upgrade)
         completionHandler(allowed ? request : nil)
     }
