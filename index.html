@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.5.0">
+<meta name="lumio-version" content="7.6.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -239,7 +239,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.5 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.6 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -254,7 +254,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
   <section class="player idle" id="player">
    <div class="pcard">
     <div class="stage" id="stage">
-     <video id="vid" playsinline webkit-playsinline autoplay></video>
+     <video id="vid" playsinline webkit-playsinline preload="metadata"></video>
      <div class="idle-box" id="idleBox"><div><svg class="i"><use href="#i-tv"/></svg><br>Choisissez une chaîne pour lancer la lecture</div></div>
      <div class="ov" id="ov"></div>
      <div class="top"><span class="badge">DIRECT</span><span class="spc"></span></div>
@@ -574,10 +574,12 @@ function renderPlaylists(){
   <div class="hint">Si le chargement par lien échoue (CORS), active le proxy dans Réglages ou importe le fichier.</div></div>
  <div class="panel"><h3>Mes playlists</h3>${rows||'<p class="d" style="margin:8px 0 0">Aucune playlist pour le moment.</p>'}</div>`;
 }
+let localTestURL=null;
+function localTest(){if(!localTestURL){const bytes=Uint8Array.from(atob(LOCAL_MP4),c=>c.charCodeAt(0));localTestURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))}play({name:'Test intégré Lumio — H.264 (2 secondes)',group:'Diagnostic',url:localTestURL,logo:'',kind:'movies',demo:true})}
 function renderSettings(){
  const p=S.proxy;
  $('#body').innerHTML=`
- <div class="panel"><h3>Diagnostic du lecteur</h3><p class="d">Teste Lumio avec des vidéos publiques de démonstration pour distinguer un problème de lecteur d’un problème de source.</p><div class="row"><button class="btn sm" id="testHls">Tester HLS</button><button class="btn sm g" id="testMp4">Tester MP4</button></div><div class="hint">Safari : ${vid.canPlayType("application/vnd.apple.mpegurl")?"HLS disponible":"HLS natif indisponible"} · HLS.js : ${engineFeatures().hls?"disponible":"indisponible"} · MPEG-TS : ${engineFeatures().ts?"disponible":"indisponible"}. Pour les MKV ou les codecs non gérés par Safari, installe <a href="https://apps.apple.com/fr/app/vlc-media-player/id650377962" target="_blank" rel="noopener noreferrer">VLC pour iPhone</a>.</div></div><div class="panel"><h3>Relais personnel (recommandé)</h3><p class="d">Permet de lire les flux en http:// et de charger les playlists bloquées. Gratuit, à créer une seule fois sur ton compte Cloudflare.</p>
+ <div class="panel"><h3>Diagnostic du lecteur</h3><p class="d">Commence par le test intégré H.264 : il ne télécharge rien. Si ce test fonctionne, essaie les vidéos réseau. Cela permet de distinguer le décodeur des problèmes de serveur.</p><div class="row"><button class="btn sm" id="testLocal">Tester sans Internet</button><button class="btn sm g" id="testHls">Tester HLS</button><button class="btn sm g" id="testMp4">Tester MP4</button></div><div class="hint">Safari : ${vid.canPlayType("application/vnd.apple.mpegurl")?"HLS disponible":"HLS natif indisponible"} · HLS.js : ${engineFeatures().hls?"disponible":"indisponible"} · MPEG-TS : ${engineFeatures().ts?"disponible":"indisponible"}. Pour les MKV ou les codecs non gérés par Safari, installe <a href="https://apps.apple.com/fr/app/vlc-media-player/id650377962" target="_blank" rel="noopener noreferrer">VLC pour iPhone</a>.</div></div><div class="panel"><h3>Relais personnel (recommandé)</h3><p class="d">Permet de lire les flux en http:// et de charger les playlists bloquées. Gratuit, à créer une seule fois sur ton compte Cloudflare.</p>
   <ol style="margin:0 0 14px;padding-left:20px;color:var(--m);font-size:13px;line-height:1.8"><li>Touche « Copier le code » ci-dessous.</li><li>Sur <b style="color:var(--t)">dash.cloudflare.com</b> : Workers &amp; Pages → Create → Hello World → Deploy → Edit code.</li><li>Efface tout, colle le code, puis Deploy.</li><li>Copie l'adresse en <b style="color:var(--t)">.workers.dev</b> et colle-la plus bas.</li></ol>
   <div class="row"><button class="btn sm" id="rCopy">${ic('up')} Copier le code du relais</button></div>
   <div class="set"><div style="flex:1;min-width:200px"><b>Adresse du relais</b><span>${S.relay?'✅ Relais actif':'Non configuré'}</span></div><input class="field" id="sRelay" value="${esc(S.relay)}" placeholder="https://mon-relais.workers.dev" style="flex:2" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -592,7 +594,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.5 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.6 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -607,6 +609,7 @@ function render(){
 }
 
 /* ---------- Lecteur ---------- */
+const LOCAL_MP4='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';
 const vid=$('#vid'),stage=$('#stage');let hls=null,tsPlayer=null,retry=0,hideT,loadT,loadingAttempt=0,session=null,activeEngine=null,switching=false,diagnosticMode=false;
 function ov(html){const o=$('#ov');o.innerHTML=html||'';o.classList.toggle('show',!!html)}
 const spinner='<div class="spin"></div>';
@@ -621,15 +624,17 @@ function releaseEngine(){
 }
 function fail(msg,det){
  clearTimeout(loadT);$('#engineStatus').textContent='Lecture indisponible';const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
- const explanation=mixed&&!S.relay?'Flux HTTP non sécurisé : Safari exige une source HTTPS compatible.':msg||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
+ const explanation=diagnosticMode&&S.cur?.url.startsWith('blob:')?'Le test local H.264 a échoué. Vérifie Safari et essaie de rouvrir Lumio dans Safari directement.':mixed&&!S.relay?'Flux HTTP non sécurisé : Safari exige une source HTTPS compatible.':msg||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
  const details=[...(session?.errors||[]),det].filter(Boolean).join(' · ');
  ov('<div class="err playback-error"><b>Lecture indisponible</b><p>'+esc(explanation)+'</p>'+(details?'<small>'+esc(details.slice(0,220))+'</small>':'')+'<div class="error-actions"><button class="btn sm" id="retry">'+ic('ref')+' Réessayer</button><button class="btn sm g" id="externalVLC">Ouvrir dans VLC</button><button class="btn sm g" id="copyStream">Copier le lien</button><button class="btn sm g" data-nav="settings">Diagnostic</button></div></div>');setPP();
 }
+function nativeBridge(){return window.webkit?.messageHandlers?.lumioPlayer||null}
+function playNative(c){const bridge=nativeBridge();if(!bridge||!c||c.demo||!/^https?:\/\//i.test(c.url))return false;try{bridge.postMessage({action:'play',url:c.url,title:c.name});return true}catch{return false}}
 function externalPlayback(){if(!S.cur)return;const u=S.cur.url;if(!/^(https?|rtsp|rtmp):\/\//i.test(u))return toast('Adresse de lecture non valide');location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u)}
 async function copyStream(){if(!S.cur)return;try{await navigator.clipboard.writeText(S.cur.url);toast('Lien copié. Ouvre VLC puis Flux réseau.')}catch{toast('Copie indisponible sur ce navigateur. Utilise VLC.')} }
 
 function play(c){
- S.cur=c;retry=0;diagnosticMode=!!c.demo;
+ if(playNative(c))return;S.cur=c;retry=0;diagnosticMode=!!c.demo;
  $('#player').classList.remove('idle');$('#idleBox').classList.add('hidden');
  $('#bQ').style.display='none';
  // Historique enregistré seulement après un démarrage réel.
@@ -640,6 +645,7 @@ function play(c){
  if(innerWidth<=1180)window.scrollTo({top:0,behavior:'smooth'});
 }
 function srcFor(u){
+ if(diagnosticMode&&/^blob:/i.test(u))return u;
  if(!/^https?:\/\//i.test(u))return '';
  if(/^http:/i.test(u)&&location.protocol==='https:')return S.relay?wrap(u):'';
  return u;
@@ -658,7 +664,7 @@ function engineFeatures(){let ts=false;try{ts=!!(window.mpegts&&mpegts.isSupport
 function load(original){
  const url=srcFor(original);if(!url){fail('Cette source nécessite un lecteur externe ou une adresse HTTPS.');return}
  const isLive=!['movies','series'].includes(category(S.cur));
- const run={original,url,isLive,plans:enginePlan(original,isLive,engineFeatures()),errors:[],position:-1,token:++loadingAttempt,played:false,failed:false};
+ const run={original,url,isLive,plans:diagnosticMode&&/^blob:/i.test(original)?['native']:enginePlan(original,isLive,engineFeatures()),errors:[],position:-1,token:++loadingAttempt,played:false,failed:false};
  session=run;nextEngine(run);
 }
 function nextEngine(run,reason){
@@ -666,7 +672,7 @@ function nextEngine(run,reason){
  if(reason)run.errors.push(reason);
  clearTimeout(loadT);const kind=run.plans[++run.position];
  if(!kind){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;fail(null);return}
- const attempt=++loadingAttempt;run.token=attempt;switching=true;activeEngine=null;releaseEngine();switching=false;retry=0;
+ const attempt=++loadingAttempt;run.token=attempt;switching=true;activeEngine=null;if(run.position>0)releaseEngine();switching=false;retry=0;
  const name={native:'Safari / HTML5',hls:'HLS.js',ts:'MPEG-TS',flv:'FLV'}[kind];
  activeEngine={kind,name,attempt};ov('<div class="attempt-status"><div class="spin"></div><b>Connexion au flux…</b><small>'+esc(name)+' · tentative '+(run.position+1)+'/'+run.plans.length+'</small></div>');
  $('#engineStatus').textContent=name+' · connexion';
@@ -686,7 +692,7 @@ function nextEngine(run,reason){
    const engine=tsPlayer=mpegts.createPlayer({type:kind==='flv'?'flv':'mpegts',isLive:run.isLive,url:run.url},{enableWorker:false,enableStashBuffer:true,stashInitialSize:384,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:false});
    engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
    engine.attachMediaElement(vid);engine.load();start();
-  }else{vid.src=run.url;start()}
+  }else{vid.src=run.url;vid.preload='auto';vid.playsInline=true;start()}
  }catch(e){fallback(e.name||'moteur indisponible')}
 }
 
@@ -756,7 +762,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='del'&&confirm('Supprimer cette playlist ?'))removePlaylist(id);return}
  if(e.target.closest('#goUrl')){const u=$('#inUrl').value.trim();if(!/^https?:\/\//i.test(u))return toast('Entre un lien commençant par http(s)://');addPlaylist({name:$('#inName').value.trim(),url:u});return}
  if(e.target.closest('#goText')){const t=$('#inText').value;if(!t.includes('#EXT'))return toast('Contenu M3U invalide');addPlaylist({name:$('#inName').value.trim()||'Playlist collée',text:t});return}
- if(e.target.closest('#testHls')){play({name:'Démo publique HLS — Apple BipBop',group:'Diagnostic',url:'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',logo:'',demo:true});return}if(e.target.closest('#testMp4')){play({name:'Démo publique MP4 — Big Buck Bunny',group:'Diagnostic',url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',logo:'',demo:true});return}
+ if(e.target.closest('#testLocal')){localTest();return}if(e.target.closest('#testHls')){play({name:'Démo publique HLS — Apple BipBop',group:'Diagnostic',url:'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',logo:'',kind:'movies',demo:true});return}if(e.target.closest('#testMp4')){play({name:'Démo publique MP4 — Fleur',group:'Diagnostic',url:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',logo:'',kind:'movies',demo:true});return}
  if(e.target.closest('#goDemo')){addPlaylist({name:'Démo',text:DEMO});return}
  if(e.target.closest('#rCopy')){const code=WORKER.replace('__KEY__',getKey());
   const ok=()=>toast('Code copié. Colle-le dans Cloudflare.',4000);
