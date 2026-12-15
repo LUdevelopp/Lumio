@@ -623,7 +623,12 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Démarrage ---------- */
 (async()=>{
+ const hp=new URLSearchParams(location.hash.slice(1));
+ const hr=hp.get('relay'),hl=hp.get('pl');
+ if(hr)setRelay(hr);
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  render();
+ if(hl){await addPlaylist({name:hp.get('name')||'Mon IPTV',url:hl});return}
  if(S.active){await activate(S.active)}
  else if(!S.playlists.length){S.view='playlists';render()}
 })();
