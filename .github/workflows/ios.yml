@@ -1,0 +1,40 @@
+name: Lumio iOS build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Xcode project
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          command -v pod || brew install cocoapods
+          xcodegen generate
+          pod install
+      - name: Compile unsigned iPhone application
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Lumio.xcworkspace -scheme Lumio -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned build for development
+        working-directory: ios
+        run: |
+          mkdir -p output/Payload
+          cp -R build/Build/Products/Release-iphoneos/Lumio.app output/Payload/
+          cd output
+          zip -qr Lumio-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumio-unsigned-not-installable-without-signing
+          path: ios/output/Lumio-unsigned.ipa
+          retention-days: 7
