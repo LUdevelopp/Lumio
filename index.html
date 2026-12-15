@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.9.0">
+<meta name="lumio-version" content="7.10.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -241,7 +241,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Sauvegarde</span><span>Classement</span><span>Vérification</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 7.9 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 7.10 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -626,7 +626,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.9 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.10 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -641,22 +641,22 @@ function render(){
 }
 
 /* ---------- Lecteur ---------- */
-const LOCAL_MP4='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';
-const vid=$('#vid'),stage=$('#stage');let hls=null,tsPlayer=null,retry=0,hideT,loadT,loadingAttempt=0,session=null,activeEngine=null,switching=false,diagnosticMode=false;
+const LOCAL_MP4='AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANMbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAnd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABaAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHvbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABmm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVpzdGJsAAAAunN0c2QAAAAAAAAAAQAAAKphdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAKAAWgBIAAAASAAAAAAAAAABFUxhdmM2MS4xOS4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMGF2Y0MBQsAe/+EAGGdCwB7ZAo35MBEAAAMAAQAAAwAKDxYuSAEABWjLg8sgAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAADFgAAAAAAAAAGHN0dHMAAAAAAAAAAQAAAAoAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAoAAAABAAAAPHN0c3oAAAAAAAAAAAAAAAoAAAK6AAAACwAAAAsAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAFHN0Y28AAAAAAAAAAQAAA3wAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAzAAAACGZyZWUAAAMebWRhdAAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0zIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAABCZYiEBHxGKAAJIkcAAQZo4AAoUycnJycnJycnJ111111111111111111111111111111111111111111111111114AAAAB0GaOAj4PYAAAAAHQZpUAj4PYAAAAAZBmmAR8HsAAAAGQZqAEfB7AAAABkGaoBHwewAAAAZBmsAR8HsAAAAGQZrgEfB7AAAABkGbABDwewAAAAZBmyA/wew=';
+const vid=$('#vid'),stage=$('#stage');let hls=null,tsPlayer=null,retry=0,hideT,loadT,loadingAttempt=0,session=null,activeEngine=null,switching=false,diagnosticMode=false,watchTimer=null;
 function ov(html){const o=$('#ov');o.innerHTML=html||'';o.classList.toggle('show',!!html)}
 const spinner='<div class="spin"></div>';
 function setPP(){$('#bPlay').innerHTML=ic(vid.paused?'play':'pause')}
 function poke(){stage.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!vid.paused)stage.classList.remove('show')},3200)}
 function destroy(){
- switching=true;session=null;activeEngine=null;loadingAttempt++;clearTimeout(loadT);$('#seekBox').classList.add('hidden');releaseEngine();switching=false;
+ switching=true;session=null;activeEngine=null;loadingAttempt++;clearTimeout(loadT);clearInterval(watchTimer);$('#seekBox').classList.add('hidden');releaseEngine();switching=false;
 }
 function releaseEngine(){
  if(hls){try{hls.destroy()}catch{}hls=null}if(tsPlayer){try{tsPlayer.pause();tsPlayer.unload();tsPlayer.detachMediaElement();tsPlayer.destroy()}catch{}tsPlayer=null}
  vid.pause();vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show');
 }
 function fail(msg,det){
- clearTimeout(loadT);$('#engineStatus').textContent='Lecture indisponible';const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
- const explanation=diagnosticMode&&S.cur?.url.startsWith('blob:')?'Le test local H.264 a échoué. Vérifie Safari et essaie de rouvrir Lumio dans Safari directement.':mixed&&!S.relay?'Flux HTTP non sécurisé : Safari exige une source HTTPS compatible.':msg||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
+ clearTimeout(loadT);clearInterval(watchTimer);$('#engineStatus').textContent='Lecture indisponible';const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
+ const explanation=diagnosticMode&&S.cur?.url.startsWith('blob:')?'Le test local H.264 a échoué. Vérifie Safari et essaie de rouvrir Lumio dans Safari directement.':msg||(mixed&&!S.relay?'Le flux HTTP n’a pas pu être lu en HTTPS. Vérifie que le fournisseur propose une adresse sécurisée.':null)||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
  const details=[...(session?.errors||[]),det].filter(Boolean).join(' · ');
  ov('<div class="err playback-error"><b>Lecture indisponible</b><p>'+esc(explanation)+'</p>'+(details?'<small>'+esc(details.slice(0,220))+'</small>':'')+'<div class="error-actions"><button class="btn sm" id="retry">'+ic('ref')+' Réessayer</button><button class="btn sm g" id="externalVLC">Ouvrir dans VLC</button><button class="btn sm g" id="copyStream">Copier le lien</button><button class="btn sm g" data-nav="settings">Diagnostic</button></div></div>');setPP();
 }
@@ -676,12 +676,16 @@ function play(c){
  try{navigator.mediaSession.metadata=new MediaMetadata({title:c.name,artist:c.group,artwork:c.logo?[{src:c.logo}]:[]})}catch{}
  if(innerWidth<=1180)window.scrollTo({top:0,behavior:'smooth'});
 }
-function srcFor(u){
- if(diagnosticMode&&/^blob:/i.test(u))return u;
- if(!/^https?:\/\//i.test(u))return '';
- if(/^http:/i.test(u)&&location.protocol==='https:')return S.relay?wrap(u):'';
- return u;
+function playbackRoutes(original,securePage,relay){
+ if(diagnosticMode&&/^blob:/i.test(original))return [{url:original,label:'Local'}];
+ if(!/^https?:\/\//i.test(original))return [];
+ const routes=[];const add=(url,label)=>{if(url&&!routes.some(r=>r.url===url))routes.push({url,label})};
+ if(securePage&&/^http:/i.test(original)){try{const u=new URL(original);u.protocol='https:';add(u.href,'HTTPS')}catch{}}
+ else add(original,'Direct');
+ if(relay){try{add(wrap(original),'Relais personnel')}catch{}}
+ return routes;
 }
+
 function enginePlan(original,isLive,features){
  const path=String(original).split(/[?#]/)[0].toLowerCase();
  const plans=[];const add=x=>{if(!plans.includes(x))plans.push(x)};
@@ -693,39 +697,72 @@ function enginePlan(original,isLive,features){
  return plans;
 }
 function engineFeatures(){let ts=false;try{ts=!!(window.mpegts&&mpegts.isSupported())}catch{}return {nativeHls:!!vid.canPlayType('application/vnd.apple.mpegurl'),hls:!!(window.Hls&&Hls.isSupported()),ts}}
+function watchdogDecision(now,state){
+ if(state.manual||state.userPaused||state.ended)return '';
+ if(!state.confirmed&&now>=state.deadline)return 'aucune lecture confirmée dans le délai prévu';
+ if(state.confirmed&&now-state.lastAdvance>=20000)return 'lecture bloquée : aucune progression vidéo';
+ return '';
+}
 function load(original){
- const url=srcFor(original);if(!url){fail('Cette source nécessite un lecteur externe ou une adresse HTTPS.');return}
+ const routes=playbackRoutes(original,location.protocol==='https:',S.relay);
+ if(!routes.length){fail('Cette source nécessite un lecteur externe ou une adresse HTTPS.');return}
  const isLive=!['movies','series'].includes(category(S.cur));
- const run={original,url,isLive,plans:diagnosticMode&&/^blob:/i.test(original)?['native']:enginePlan(original,isLive,engineFeatures()),errors:[],position:-1,token:++loadingAttempt,played:false,failed:false};
+ const engines=diagnosticMode&&/^blob:/i.test(original)?['native']:enginePlan(original,isLive,engineFeatures());
+ const plans=routes.flatMap(route=>engines.map(kind=>({...route,kind})));
+ const run={original,isLive,plans,errors:[],position:-1,token:++loadingAttempt,played:false,failed:false};
  session=run;nextEngine(run);
+}
+function terminateRun(run,msg,det){
+ if(session!==run)return;run.failed=true;clearInterval(watchTimer);clearTimeout(loadT);switching=true;activeEngine=null;releaseEngine();switching=false;fail(msg,det);
 }
 function nextEngine(run,reason){
  if(session!==run||run.failed)return;
  if(reason)run.errors.push(reason);
- clearTimeout(loadT);const kind=run.plans[++run.position];
- if(!kind){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;fail(null);return}
+ clearTimeout(loadT);clearInterval(watchTimer);const plan=run.plans[++run.position];
+ if(!plan){terminateRun(run);return}
+ const {kind,url,label}=plan;run.url=url;
  const attempt=++loadingAttempt;run.token=attempt;switching=true;activeEngine=null;if(run.position>0)releaseEngine();switching=false;retry=0;
- const name={native:'Safari / HTML5',hls:'HLS.js',ts:'MPEG-TS',flv:'FLV'}[kind];
- activeEngine={kind,name,attempt};ov('<div class="attempt-status"><div class="spin"></div><b>Connexion au flux…</b><small>'+esc(name)+' · tentative '+(run.position+1)+'/'+run.plans.length+'</small></div>');
- $('#engineStatus').textContent=name+' · connexion';
+ const name={native:'Safari / HTML5',hls:'HLS.js',ts:'MPEG-TS',flv:'FLV'}[kind]+' · '+label;
+ activeEngine={kind,name,attempt};const now=performance.now();
+ const state=run.state={started:now,deadline:now+15000,lastAdvance:now,lastTime:null,manual:false,userPaused:false,confirmed:false,ended:false};
  const current=()=>session===run&&loadingAttempt===attempt&&!run.failed;
  const fallback=reason=>{if(current())nextEngine(run,name+' : '+reason)};
- const arm=()=>{clearTimeout(loadT);loadT=setTimeout(()=>{if(current()&&vid.readyState<3)fallback('délai dépassé')},18000)};
- const start=()=>{if(!current())return;try{const p=vid.play();if(p&&p.catch)p.catch(e=>{if(!current())return;if(e.name==='NotAllowedError'){clearTimeout(loadT);ov('<div class="err"><b>Prêt à lire</b><button class="btn sm" id="manualPlay">'+ic('play')+' Lancer la lecture</button></div>')}else if(e.name!=='AbortError')fallback(e.name||'lecture impossible')})}catch(e){fallback(e.name||'lecture impossible')}};
- arm();
+ const status=()=>{if(!current()||state.manual||state.userPaused)return;const secs=Math.floor((performance.now()-state.started)/1000);ov('<div class="attempt-status"><div class="spin"></div><b>Connexion au flux…</b><small>'+esc(name)+' · tentative '+(run.position+1)+'/'+run.plans.length+' · '+secs+' s</small><button class="btn sm g" id="cancelPlayback">Annuler</button></div>')};
+ status();$('#engineStatus').textContent=name+' · connexion';
+ watchTimer=setInterval(()=>{
+  if(!current())return;observeProgress();const problem=watchdogDecision(performance.now(),state);if(problem){fallback(problem);return}
+  if(!state.confirmed)status();
+ },500);
+ const manual=()=>{state.manual=true;ov('<div class="err"><b>Prêt à lire</b><p>Safari demande une action pour démarrer la vidéo.</p><button class="btn sm" id="manualPlay">'+ic('play')+' Lancer la lecture</button><button class="btn sm g" id="cancelPlayback">Annuler</button></div>')};
+ const start=()=>{if(!current())return;try{const p=vid.play();if(p&&p.catch)p.catch(e=>{if(!current())return;if(e.name==='NotAllowedError')manual();else if(e.name!=='AbortError')fallback(e.name||'lecture impossible')})}catch(e){fallback(e.name||'lecture impossible')}};
  try{
   if(kind==='hls'){
-   const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30,manifestLoadingMaxRetry:1});
-   engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(current())engine.loadSource(run.url)});
+   const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:20,manifestLoadingMaxRetry:1});
+   engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(current())engine.loadSource(url)});
    engine.on(Hls.Events.MANIFEST_PARSED,(_,d)=>{if(current()){buildQ(d.levels);start()}});
-   engine.on(Hls.Events.ERROR,(_,d)=>{if(!current()||!d.fatal)return;const status=d.response?.code;if(status===401||status===403){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<1){engine.recoverMediaError();return}fallback(d.details||'erreur HLS')});
+   engine.on(Hls.Events.ERROR,(_,d)=>{if(!current()||!d.fatal)return;const status=d.response?.code;if(status===401||status===403){terminateRun(run,'Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<1){engine.recoverMediaError();return}fallback(d.details||'erreur HLS')});
    engine.attachMedia(vid);
   }else if(kind==='ts'||kind==='flv'){
-   const engine=tsPlayer=mpegts.createPlayer({type:kind==='flv'?'flv':'mpegts',isLive:run.isLive,url:run.url},{enableWorker:false,enableStashBuffer:true,stashInitialSize:384,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:false});
-   engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
-   engine.attachMediaElement(vid);engine.load();start();
-  }else{vid.src=run.url;vid.preload='auto';vid.playsInline=true;start()}
+   const engine=tsPlayer=mpegts.createPlayer({type:kind==='flv'?'flv':'mpegts',isLive:run.isLive,url},{enableWorker:false,enableStashBuffer:true,stashInitialSize:128,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:false});
+   engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){terminateRun(run,'Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
+   engine.on(mpegts.Events.MEDIA_INFO,()=>{if(current()&&!state.manual&&!state.userPaused)start()});
+   engine.attachMediaElement(vid);engine.load();
+  }else{vid.src=url;vid.preload='auto';vid.playsInline=true;start()}
  }catch(e){fallback(e.name||'moteur indisponible')}
+}
+function confirmPlayback(run){
+ if(session!==run||run.failed)return;ov('');setPP();poke();$('#engineStatus').textContent=(activeEngine?.name||'Lecteur')+' · lecture active';if(!run.played){run.played=true;if(S.cur&&!diagnosticMode){S.recent=[S.cur,...S.recent.filter(r=>r.url!==S.cur.url)].slice(0,30);ls.set('recent',S.recent);renderNav()}}
+}
+function observeProgress(){
+ const run=session,state=run?.state;if(switching||!run||run.failed||!state||state.manual||state.userPaused||vid.paused||vid.seeking)return;
+ const time=vid.currentTime;if(!Number.isFinite(time))return;
+ if(state.lastTime!==null&&time>state.lastTime+.025){state.lastAdvance=performance.now();if(!state.confirmed||$('#ov').classList.contains('show')){state.confirmed=true;confirmPlayback(run)}}
+ if(state.lastTime===null||Math.abs(time-state.lastTime)>.025)state.lastTime=time;
+}
+function requestPlayback(){
+ const run=session,state=run?.state;if(!state||run.failed)return;
+ state.manual=false;state.userPaused=false;state.ended=false;state.lastAdvance=performance.now();state.deadline=state.lastAdvance+15000;state.started=state.lastAdvance;
+ const token=run.token;vid.play().catch(e=>{if(session!==run||run.token!==token)return;if(e.name==='NotAllowedError'){state.manual=true;ov('<div class="err"><b>Lecture bloquée par Safari</b><button class="btn sm" id="manualPlay">Lancer la lecture</button><button class="btn sm g" id="cancelPlayback">Annuler</button></div>')}else nextEngine(run,e.name||'lecture refusée')})
 }
 
 function buildQ(levels){
@@ -759,17 +796,21 @@ function fullscreen(){
  else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();
  else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen();
 }
-vid.addEventListener('playing',()=>{if(switching||!session||session.failed)return;clearTimeout(loadT);ov('');setPP();poke();$('#engineStatus').textContent=(activeEngine?.name||'Lecteur')+' · lecture active';if(!session.played){session.played=true;if(S.cur&&!diagnosticMode){S.recent=[S.cur,...S.recent.filter(r=>r.url!==S.cur.url)].slice(0,30);ls.set('recent',S.recent);renderNav()}}});
-vid.addEventListener('waiting',()=>{if(!switching&&session&&!session.failed&&!$('#ov .err')&&!$('#ov .attempt-status')){ov(spinner);clearTimeout(loadT);const run=session,attempt=loadingAttempt;loadT=setTimeout(()=>{if(session===run&&attempt===loadingAttempt&&vid.readyState<3)nextEngine(run,'mise en mémoire tampon prolongée')},22000)}});
+vid.addEventListener('playing',()=>{if(switching||!session?.state||session.failed)return;setPP();observeProgress()});
+vid.addEventListener('timeupdate',observeProgress);
+function buffering(){const state=session?.state;if(!switching&&session&&!session.failed&&state?.confirmed&&!state.manual&&!state.userPaused&&!state.ended){ov('<div class="attempt-status"><div class="spin"></div><b>Reconnexion…</b><button class="btn sm g" id="cancelPlayback">Annuler</button></div>')}}
+vid.addEventListener('waiting',buffering);vid.addEventListener('stalled',buffering);
+vid.addEventListener('ended',()=>{if(session?.state){session.state.ended=true;ov('');setPP()}});
 vid.addEventListener('pause',()=>{setPP();stage.classList.add('show')});
 vid.addEventListener('play',setPP);
 vid.addEventListener('error',()=>{if(!switching&&session&&!session.failed&&activeEngine?.kind==='native'&&vid.getAttribute('src')&&vid.error)nextEngine(session,'Safari · code '+vid.error.code)});
+
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.lg'))t.remove()},true);document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.lg'))t.classList.add('loaded')},true);
 vid.addEventListener('volumechange',()=>{$('#bMute').innerHTML=ic(vid.muted||vid.volume===0?'mute':'vol')});
 stage.addEventListener('pointermove',poke);
 stage.addEventListener('click',e=>{if(e.target.closest('.ctl,.qmenu,.ov .btn'))return;stage.classList.contains('show')&&!vid.paused&&matchMedia('(hover:none)').matches?stage.classList.remove('show'):poke();$('#qmenu').classList.remove('show')});
 stage.addEventListener('dblclick',e=>{if(!e.target.closest('.ctl'))fullscreen()});
-$('#bPlay').onclick=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
+$('#bPlay').onclick=()=>{if(vid.paused){requestPlayback()}else{if(session?.state)session.state.userPaused=true;vid.pause();ov('')}};
 $('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);
 $('#bMute').onclick=()=>{vid.muted=!vid.muted};
 $('#vol').oninput=e=>{vid.volume=+e.target.value;vid.muted=false};
@@ -777,7 +818,7 @@ $('#bFull').onclick=fullscreen;
 $('#bPip').onclick=async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(vid.requestPictureInPicture)await vid.requestPictureInPicture();else if(vid.webkitSetPresentationMode)vid.webkitSetPresentationMode(vid.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');else toast('Image dans l\'image indisponible')}catch{toast('Image dans l\'image indisponible')}};
 $('#bQ').onclick=e=>{e.stopPropagation();$('#qmenu').classList.toggle('show')};
 $('#qmenu').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!hls)return;hls.currentLevel=+b.dataset.q;$('#bQ').textContent=b.textContent;$('#qmenu').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#qmenu').classList.remove('show')};
-$('#ov').onclick=e=>{if(e.target.closest('#retry')&&S.cur)play(S.cur);if(e.target.closest('#externalVLC'))externalPlayback();if(e.target.closest('#copyStream'))copyStream();if(e.target.closest('#manualPlay'))vid.play().then(()=>ov('')).catch(()=>{if(session&&!session.failed)nextEngine(session,'lecture manuelle refusée')})};
+$('#ov').onclick=e=>{if(e.target.closest('#retry')&&S.cur)play(S.cur);if(e.target.closest('#externalVLC'))externalPlayback();if(e.target.closest('#copyStream'))copyStream();if(e.target.closest('#cancelPlayback'))stop();if(e.target.closest('#manualPlay'))requestPlayback()};
 $('#now').onclick=e=>{if(e.target.closest('#nowFav')){toggleFav(S.cur);if(S.view==='fav')render()}if(e.target.closest('#nowClose'))stop()};$('#nowVLC').onclick=externalPlayback;
 try{navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>step(1))}catch{}
 
