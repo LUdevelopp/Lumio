@@ -24,8 +24,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ludevelopp.lumio
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "8.0.7"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "8.1.0"
+        CURRENT_PROJECT_VERSION: "5"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
