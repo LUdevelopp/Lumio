@@ -498,9 +498,10 @@ const spinner='<div class="spin"></div>';
 function setPP(){$('#bPlay').innerHTML=ic(vid.paused?'play':'pause')}
 function poke(){stage.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!vid.paused)stage.classList.remove('show')},3200)}
 function destroy(){if(hls){hls.destroy();hls=null}vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show')}
-function fail(msg){
+const redact=u=>u.replace(/^(https?:\/\/[^\/]+)(\/live)?\/[^\/]+\/[^\/]+\//i,'$1$2/•/•/');
+function fail(msg,det){
  const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
- ov(`<div class="err"><b>Lecture impossible</b><p>${esc(mixed&&!S.relay?'Ce flux est en HTTP et ta page est en HTTPS : le navigateur le bloque. Configure le Relais dans Réglages.':msg||'Le flux ne répond pas ou son format n\'est pas pris en charge par le navigateur.')}</p><button class="btn sm" id="retry">${ic('ref')} Réessayer</button></div>`);
+ ov(`<div class="err"><b>Lecture impossible</b><p>${esc(mixed&&!S.relay?'Ce flux est en HTTP et ta page est en HTTPS : le navigateur le bloque. Configure le Relais dans Réglages.':msg||'Le flux ne répond pas ou son format n\'est pas pris en charge par le navigateur.')}</p>${det?`<p style="font:11px ui-monospace,monospace;opacity:.75;word-break:break-all;margin:0 0 10px">${esc(det)}<br>${esc(S.cur?redact(S.cur.url):'')}</p>`:''}<button class="btn sm" id="retry">${ic('ref')} Réessayer</button> ${S.cur?`<a class="btn sm g" target="_blank" rel="noopener" href="${esc(srcFor(S.cur.url))}">Ouvrir le flux</a>`:''}</div>`);
 }
 function play(c){
  S.cur=c;retry=0;
@@ -530,7 +531,7 @@ function load(url){url=srcFor(url);
    if(!d.fatal)return;
    if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&retry++<2){hls.startLoad();return}
    if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<2){hls.recoverMediaError();return}
-   fail();
+   fail(null,d.type+' / '+d.details+(d.response?' / HTTP '+d.response.code:''));
   });
  }else{vid.src=url;vid.play().catch(()=>{})}
 }
@@ -566,7 +567,8 @@ vid.addEventListener('playing',()=>{ov('');setPP();poke()});
 vid.addEventListener('waiting',()=>{if(S.cur)ov(spinner)});
 vid.addEventListener('pause',()=>{setPP();stage.classList.add('show')});
 vid.addEventListener('play',setPP);
-vid.addEventListener('error',()=>{if(S.cur&&vid.getAttribute('src'))fail()});
+vid.addEventListener('error',()=>{if(S.cur&&vid.getAttribute('src'))fail(null,'lecteur natif, code '+(vid.error?vid.error.code:'?')+(vid.error&&vid.error.message?' : '+vid.error.message:''))});
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.lg'))t.remove()},true);
 vid.addEventListener('volumechange',()=>{$('#bMute').innerHTML=ic(vid.muted||vid.volume===0?'mute':'vol')});
 stage.addEventListener('pointermove',poke);
 stage.addEventListener('click',e=>{if(e.target.closest('.ctl,.qmenu,.ov .btn'))return;stage.classList.contains('show')&&!vid.paused&&matchMedia('(hover:none)').matches?stage.classList.remove('show'):poke();$('#qmenu').classList.remove('show')});
