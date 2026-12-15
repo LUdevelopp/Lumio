@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="8.0.3">
+<meta name="lumio-version" content="8.0.4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -212,6 +212,7 @@ html,body{background:var(--bg)}body{background:radial-gradient(ellipse at 12% -8
 .tv-feature{padding:16px;border:1px solid #625781;border-radius:17px;background:radial-gradient(ellipse at 92% 10%,#46627d60,transparent 58%),linear-gradient(135deg,#262544,#171c31)}.tv-feature-main{display:flex;align-items:center;gap:14px;margin-bottom:15px}.tv-feature-main>.lg{width:72px;height:72px;aspect-ratio:1;border:1px solid #77729c;border-radius:13px;flex:none}.tv-feature-main>.lg img{padding:8px}.tv-feature-main>div:nth-child(2){min-width:0;flex:1}.tv-feature h2{margin:6px 0;font-size:21px;line-height:1.15;overflow-wrap:anywhere}.tv-feature p{font-size:12px;color:var(--m);margin:0}.tv-feature .eyebrow{color:#b4dce4}.program-title.muted{color:var(--m)}.genre-tabs{margin-top:10px;margin-bottom:0}.grid.kind-live:not(.list) .card,.grid.kind-sports:not(.list) .card{display:block;padding:0}.grid.kind-live:not(.list) .lg,.grid.kind-sports:not(.list) .lg{width:100%;aspect-ratio:16/10}.grid.kind-live:not(.list) .fv,.grid.kind-sports:not(.list) .fv{position:absolute;top:8px;right:8px}.grid.kind-live:not(.list) .meta,.grid.kind-sports:not(.list) .meta{padding:9px 10px}.grid.kind-live:not(.list) .lg img,.grid.kind-sports:not(.list) .lg img{object-fit:contain;padding:12px}.grid.epg-grid .lg{width:58px}.stage .attempt-status .btn{font-size:11px;padding:7px 10px}
 .player.failed-player{position:relative;top:auto}.stage:has(.playback-error) .ov{padding:10px 12px}.stage:has(.playback-error) .playback-error small{max-height:34px}.stage:has(.playback-error) .error-actions{gap:5px}.aurora-hero>.lg .ini{opacity:.08}.hero-copy h2{overflow-wrap:anywhere}
 .source-report{padding:11px 14px;margin:0 12px 12px;border:1px solid #625781;border-radius:12px;background:#22243d;color:#dedbf1;font-size:12px;line-height:1.55;overflow-wrap:anywhere}.source-report[hidden]{display:none}.stage .playback-error .btn{font-size:10px;padding:7px 8px}
+.lumio-loading[data-mode="boot"]{transition:opacity .28s ease,transform .28s ease}.lumio-loading[data-mode="boot"].leaving{opacity:0;transform:scale(1.018);pointer-events:none}.boot-recovery{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin:12px 0;border:1px solid #625781;border-radius:14px;background:#23243e}.boot-recovery b,.boot-recovery small{display:block}.boot-recovery b{font-size:13px}.boot-recovery small{color:var(--m);font-size:11px;margin-top:4px}.boot-recovery .btn{flex:none;font-size:11px}@media(prefers-reduced-motion:reduce){.lumio-loading[data-mode="boot"]{transition:none}}
 </style>
 </head>
 <body>
@@ -246,12 +247,12 @@ html,body{background:var(--bg)}body{background:radial-gradient(ellipse at 12% -8
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
 </defs></svg>
 
-<div id="lumioLoading" class="lumio-loading" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
+<div id="lumioLoading" class="lumio-loading" data-mode="boot" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
  <div class="splash-atmosphere" aria-hidden="true"><div class="splash-orb orb-one"></div><div class="splash-orb orb-two"></div><div class="splash-grid"></div></div><div class="loading-shell"><div class="loading-brand"><div class="splash-mark"><div class="splash-ring ring-one"></div><div class="splash-ring ring-two"></div><div class="loading-logo"><svg class="i"><use href="#i-lumio"/></svg></div></div><div class="splash-word">lumio<span>TV · CINÉMA · SÉRIES</span></div></div>
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Sauvegarde</span><span>Classement</span><span>Vérification</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 8.0.3 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 8.0.4 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -358,9 +359,9 @@ const loadUI=$('#lumioLoading'),yieldUI=()=>new Promise(resolve=>setTimeout(reso
 let loadMode='boot',bootStart=performance.now();
 const emptyCounts=()=>({live:0,movies:0,series:0,sports:0});
 function displayCounts(counts){$('#liveStats').hidden=false;let total=0;for(const [kind,id] of [['live','countLive'],['movies','countMovies'],['series','countSeries'],['sports','countSports']]){total+=counts[kind];$('#'+id).textContent=counts[kind].toLocaleString('fr-FR')}$('#countAll').textContent=total.toLocaleString('fr-FR')}
-function showLoading(mode,title){loadMode=mode;loadUI.hidden=false;displayCounts(emptyCounts());$('#liveStats').hidden=mode==='boot';document.body.classList.add('loading-lock');$('.app').inert=true;$('#navBottom').inert=true;$('#loadingKicker').textContent=mode==='boot'?'DÉMARRAGE':mode==='refresh'?'ACTUALISATION':'IMPORT M3U';$('#loadingTitle').textContent=title;$('#loadingSteps').hidden=true;loadingProgress(-1,'Initialisation','Préparation…',null,'');}
+function showLoading(mode,title){loadMode=mode;loadUI.dataset.mode=mode;loadUI.classList.remove('leaving');loadUI.hidden=false;displayCounts(emptyCounts());$('#liveStats').hidden=mode==='boot';document.body.classList.add('loading-lock');$('.app').inert=true;$('#navBottom').inert=true;$('#loadingKicker').textContent=mode==='boot'?'DÉMARRAGE':mode==='refresh'?'ACTUALISATION':'IMPORT M3U';$('#loadingTitle').textContent=title;$('#loadingSteps').hidden=true;loadingProgress(-1,'Initialisation','Préparation…',null,'');}
 function loadingProgress(step,phase,detail,fraction=null,count=''){const p=$('#loadingProgress');$('#loadingPhase').textContent=phase;$('#loadingDetail').textContent=detail;$('#loadingCount').textContent=count;if(fraction===null||!Number.isFinite(fraction)){p.removeAttribute('value');$('#loadingPercent').textContent='•••'}else{const f=Math.max(0,Math.min(1,fraction));const ranges=[[0,55],[55,65],[65,98],[98,100]];const range=ranges[step]||[0,99];const percent=step===3&&phase==='Terminé'&&f===1?100:Math.min(99,Math.floor(range[0]+(range[1]-range[0])*f));p.value=percent;$('#loadingPercent').textContent=percent+' %'}const steps=$('#loadingSteps');steps.hidden=step<0;Array.from(steps.children).forEach((el,i)=>{el.classList.toggle('active',i===step);el.classList.toggle('done',i<step)})}
-function hideLoading(){$('#connectionWait').hidden=true;loadUI.hidden=true;document.body.classList.remove('loading-lock');$('.app').inert=false;$('#navBottom').inert=false}
+function hideLoading(){$('#connectionWait').hidden=true;loadUI.hidden=true;loadUI.classList.remove('leaving');document.body.classList.remove('loading-lock');$('.app').inert=false;$('#navBottom').inert=false}
 function fmtBytes(n){return n>=1048576?(n/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.round(n/1024).toLocaleString('fr-FR')+' Ko'}
 /* ---------- Parser M3U ---------- */
 function safeMediaURL(value,base){
@@ -500,15 +501,15 @@ async function addPlaylist({name,url,text,file,patient=false}){
  }finally{S.loading=false;try{if(success||saved||!$('#body').innerHTML)render()}finally{hideLoading();loadMode='idle'}}
  return success;
 }
-async function activate(id,refresh){
- const p=S.playlists.find(x=>x.id===id);if(!p||S.loading)return false;S.loading=true;let success=false;showLoading(refresh?'refresh':loadMode==='boot'?'boot':'import',refresh?'Actualisation de la playlist':'Chargement de ta bibliothèque');await yieldUI();
+async function activate(id,refresh,{startup=false}={}){
+ const p=S.playlists.find(x=>x.id===id);if(!p||S.loading)return false;S.loading=true;let success=false;if(!startup)showLoading(refresh?'refresh':'import',refresh?'Actualisation de la playlist':'Chargement de ta bibliothèque');await yieldUI();
  try{
   loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let payload=refresh?null:await idb.get(id);
-  if(!payload){if(!p.url)throw new Error('Playlist locale introuvable');const received=await fetchText(p.url);payload={blob:received.blob,base:received.base};const meta={...p,count:received.count,updated:Date.now(),pending:true};loadingProgress(1,'Enregistrement sécurisé','Sauvegarde de la nouvelle playlist…');await saveImport(id,payload,meta);Object.assign(p,meta);S.playlists=S.playlists.map(x=>x.id===id?p:x)}
+  if(!payload){if(startup)throw new Error('Playlist locale introuvable. Actualise-la depuis Mes playlists.');if(!p.url)throw new Error('Playlist locale introuvable');const received=await fetchText(p.url);payload={blob:received.blob,base:received.base};const meta={...p,count:received.count,updated:Date.now(),pending:true};loadingProgress(1,'Enregistrement sécurisé','Sauvegarde de la nouvelle playlist…');await saveImport(id,payload,meta);Object.assign(p,meta);S.playlists=S.playlists.map(x=>x.id===id?p:x)}
   const count=await openSaved(p,payload);success=true;render();
   loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,count.toLocaleString('fr-FR')+' contenus');await yieldUI();if(refresh)toast('Playlist actualisée');
- }catch(e){S.view='playlists';toast(storageError(e),10000)}
- finally{S.loading=false;try{render()}finally{hideLoading();loadMode='idle'}}
+ }catch(e){S.view=startup?'home':'playlists';toast(storageError(e),10000)}
+ finally{S.loading=false;if(!startup){try{render()}finally{hideLoading();loadMode='idle'}}}
  return success;
 }
 async function removePlaylist(id){
@@ -557,11 +558,12 @@ function shortcuts(entries){return '<div class="quick-strip">'+entries.map(([v,i
 function importCard(){return '<button class="import-card" data-nav="playlists"><span class="tile-icon">'+ic('folder')+'</span><span><b>Ajouter un lien M3U ou un fichier</b><small>Gérer tes sources et tes playlists</small></span><strong>›</strong></button>'}
 function renderHome(){
  railItems=[];const a=catalog(),recent=S.recent.filter(c=>!c.demo).slice(0,8),picks=[...sampleItems(a.movies,3,true),...sampleItems(a.series,3,true)];const resume=recent.filter(c=>['movies','series'].includes(category(c))&&isDisplayTitle(c));const featured=resume.length?resume.slice(0,5):picks.slice(0,5);
- $('#body').innerHTML=feature(featured)+shortcuts([['live','tv','Chaînes'],['movies','film','Films'],['series','series','Séries'],['sports','sport','Sports'],['fav','star','Favoris'],['recent','clock','Récents']])+shelf('À découvrir dans ta bibliothèque',picks,'movies')+shelf('Continuer',recent,'recent')+shelf('Films',sampleItems(a.movies,12),'movies',true)+shelf('Séries',sampleItems(a.series,12,true),'series',true)+'<div class="section-head"><h2>Ma bibliothèque</h2><span>'+number(S.channels.length)+' contenus</span></div>'+importCard()+'<div class="section-head"><h2>Fonctionnalités</h2></div><div class="feature-grid">'+[['live','tv','Guide TV','Programme XMLTV'],['search','search','Recherche rapide','Toute ta bibliothèque'],['fav','star','Favoris','Tes contenus préférés'],['settings','set','Lecteur','Diagnostic et réseau'],['recent','clock','Historique','Reprendre la lecture'],['playlists','folder','Playlists','Importer et actualiser']].map(([v,i,t,d])=>'<button data-nav="'+v+'">'+ic(i)+'<span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>';
+ const recovery=S.playlists.length&&!S.channels.length?'<div class="boot-recovery"><div><b>Ta bibliothèque est enregistrée</b><small>Reprends le chargement depuis Mes playlists.</small></div><button class="btn sm" data-nav="playlists">Mes playlists ›</button></div>':'';
+ $('#body').innerHTML=feature(featured)+recovery+shortcuts([['live','tv','Chaînes'],['movies','film','Films'],['series','series','Séries'],['sports','sport','Sports'],['fav','star','Favoris'],['recent','clock','Récents']])+shelf('À découvrir dans ta bibliothèque',picks,'movies')+shelf('Continuer',recent,'recent')+shelf('Films',sampleItems(a.movies,12),'movies',true)+shelf('Séries',sampleItems(a.series,12,true),'series',true)+'<div class="section-head"><h2>Ma bibliothèque</h2><span>'+number(S.channels.length)+' contenus</span></div>'+importCard()+'<div class="section-head"><h2>Fonctionnalités</h2></div><div class="feature-grid">'+[['live','tv','Guide TV','Programme XMLTV'],['search','search','Recherche rapide','Toute ta bibliothèque'],['fav','star','Favoris','Tes contenus préférés'],['settings','set','Lecteur','Diagnostic et réseau'],['recent','clock','Historique','Reprendre la lecture'],['playlists','folder','Playlists','Importer et actualiser']].map(([v,i,t,d])=>'<button data-nav="'+v+'">'+ic(i)+'<span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>';
 }
 function libraryLinks(full){return '<div class="library-links">'+[['fav','star','Favoris',number(S.favs.length)+' contenus'],['recent','clock','Historique',number(S.recent.length)+' contenus'],['playlists','folder','Playlists',number(S.playlists.length)+' sources'],...(full?[['settings','set','Réglages','Affichage et lecteur']]:[])].map(([v,i,t,d])=>'<button data-nav="'+v+'"><span class="tile-icon">'+ic(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span><span class="arrow">›</span></button>').join('')+'</div>'}
 function renderMore(){
- const p=S.playlists.find(x=>x.id===S.active);$('#body').innerHTML='<div class="profile-panel"><span class="avatar-mark">'+ic('lumio')+'</span><span><b>Ma bibliothèque Lumio</b><small>'+esc(p?.name||'Aucune source active')+' · '+number(S.channels.length)+' contenus</small></span></div>'+shortcuts([['playlists','folder','Playlists'],['recent','clock','Historique'],['fav','star','Favoris'],['sports','sport','Sports']])+importCard()+'<div class="import-buttons"><button class="btn" data-nav="playlists">Lien M3U</button><button class="btn g" id="quickFile">Fichier M3U</button><button class="btn g" id="quickRefresh">Actualiser</button></div><div class="section-head"><h2>Lecteur & diffusion</h2></div><div class="feature-grid"><button data-nav="settings">'+ic('play')+'<span><b>Lecteur automatique</b><small>Safari, HLS et MPEG-TS</small></span></button><button data-nav="settings">'+ic('set')+'<span><b>VLC</b><small>'+(nativeBridge()?'Moteur natif':'Lecteur externe')+'</small></span></button><button data-nav="settings">'+ic('grid')+'<span><b>Affichage</b><small>Grille ou liste</small></span></button><button data-nav="settings">'+ic('ref')+'<span><b>Réseau</b><small>Diagnostic de connexion</small></span></button></div><div class="section-head"><h2>Guide & personnalisation</h2></div><div class="library-links"><button id="quickEpg"><span class="tile-icon">'+ic('list')+'</span><span><b>Guide TV (EPG)</b><small>'+(epgLoaded?'Guide importé pour cette session':'Importer un fichier XMLTV')+'</small></span><span class="arrow">›</span></button><button data-nav="settings"><span class="tile-icon">'+ic('set')+'</span><span><b>Réglages avancés</b><small>Lecteur, réseau et données</small></span><span class="arrow">›</span></button></div><div class="section-head"><h2>Assistance</h2></div>'+libraryLinks(true)+'<div class="hint">Lumio Aurora · 8.0.3 · bibliothèque locale</div>';
+ const p=S.playlists.find(x=>x.id===S.active);$('#body').innerHTML='<div class="profile-panel"><span class="avatar-mark">'+ic('lumio')+'</span><span><b>Ma bibliothèque Lumio</b><small>'+esc(p?.name||'Aucune source active')+' · '+number(S.channels.length)+' contenus</small></span></div>'+shortcuts([['playlists','folder','Playlists'],['recent','clock','Historique'],['fav','star','Favoris'],['sports','sport','Sports']])+importCard()+'<div class="import-buttons"><button class="btn" data-nav="playlists">Lien M3U</button><button class="btn g" id="quickFile">Fichier M3U</button><button class="btn g" id="quickRefresh">Actualiser</button></div><div class="section-head"><h2>Lecteur & diffusion</h2></div><div class="feature-grid"><button data-nav="settings">'+ic('play')+'<span><b>Lecteur automatique</b><small>Safari, HLS et MPEG-TS</small></span></button><button data-nav="settings">'+ic('set')+'<span><b>VLC</b><small>'+(nativeBridge()?'Moteur natif':'Lecteur externe')+'</small></span></button><button data-nav="settings">'+ic('grid')+'<span><b>Affichage</b><small>Grille ou liste</small></span></button><button data-nav="settings">'+ic('ref')+'<span><b>Réseau</b><small>Diagnostic de connexion</small></span></button></div><div class="section-head"><h2>Guide & personnalisation</h2></div><div class="library-links"><button id="quickEpg"><span class="tile-icon">'+ic('list')+'</span><span><b>Guide TV (EPG)</b><small>'+(epgLoaded?'Guide importé pour cette session':'Importer un fichier XMLTV')+'</small></span><span class="arrow">›</span></button><button data-nav="settings"><span class="tile-icon">'+ic('set')+'</span><span><b>Réglages avancés</b><small>Lecteur, réseau et données</small></span><span class="arrow">›</span></button></div><div class="section-head"><h2>Assistance</h2></div>'+libraryLinks(true)+'<div class="hint">Lumio Aurora · 8.0.4 · bibliothèque locale</div>';
 }
 function epgDate(value){const m=String(value||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-])(\d{2})(\d{2})/);if(!m)return NaN;return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))-(m[7]==='+'?1:-1)*(+m[8]*60+ +m[9])*60000}
 function programFor(c){const now=Date.now();return (epg.get(c.id)||[]).find(p=>p.start<=now&&p.stop>now)}
@@ -663,7 +665,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 8.0.3 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 8.0.4 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -963,21 +965,43 @@ document.addEventListener('visibilitychange',checkOnReturn);
 window.addEventListener('pageshow',e=>{if(e.persisted)checkOnReturn()});
 window.addEventListener('online',checkOnReturn);
 /* ---------- Démarrage ---------- */
-(async()=>{
+async function launchHome(){
  showLoading('boot','Ouverture de Lumio');
+ let redirecting=false,linkedPlaylist=null;
+ const minDuration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1600;
+ const start=performance.now();
  try{
   loadingProgress(-1,'Mise à jour','Vérification de la dernière version de Lumio…');await yieldUI();
-  if(await checkAppUpdate(true))return;
+  if(await checkAppUpdate(true)){redirecting=true;return}
   loadingProgress(-1,'Initialisation','Préparation de ton espace multimédia…');await yieldUI();
   const hp=new URLSearchParams(location.hash.slice(1));const hr=hp.get('relay'),hl=hp.get('pl');
   if(hr)setRelay(hr);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  if(hl)linkedPlaylist={name:hp.get('name')||'Mon IPTV',url:hl};
   try{await restoreLibrary()}catch(e){toast('Stockage local : '+storageError(e),8000)}
-  render();if(hl){await addPlaylist({name:hp.get('name')||'Mon IPTV',url:hl});return}
-  if(S.active){const key='ltv.recoveryAttempt',p=S.playlists.find(x=>x.id===S.active);let attempt=null;try{attempt=localStorage.getItem(key)}catch{}if(p&&attempt===p.id){S.view='playlists';render();toast('Playlist sauvegardée. Appuie sur Reprendre ou Utiliser pour relancer son analyse.',9000);try{localStorage.removeItem(key)}catch{}}else if(p){try{localStorage.setItem(key,p.id)}catch{}await activate(S.active);try{localStorage.removeItem(key)}catch{}}}
-  else if(!S.playlists.length){S.view='playlists';render()}
+  if(S.active){
+   const key='ltv.recoveryAttempt',p=S.playlists.find(x=>x.id===S.active);let attempt=null;try{attempt=localStorage.getItem(key)}catch{}
+   if(p&&attempt===p.id){
+    toast('Playlist sauvegardée. Tu peux reprendre son analyse depuis Mes playlists.',9000);try{localStorage.removeItem(key)}catch{}
+   }else if(p){
+    try{localStorage.setItem(key,p.id)}catch{}
+    await activate(p.id,false,{startup:true});try{localStorage.removeItem(key)}catch{}
+   }
+  }
  }catch(e){toast('Impossible de terminer le démarrage. '+(e.message||''),8000)}
- finally{const remaining=1100-(performance.now()-bootStart);if(remaining>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,remaining));hideLoading();loadMode='idle';bootComplete=true}
-})();
+ finally{
+  if(!redirecting){
+   S.view='home';S.q='';S.country='Tous';S.group='Tous';$('#q').value='';
+   try{
+    render();window.scrollTo({top:0,behavior:'instant'});
+    loadingProgress(3,'Terminé','Ton univers Lumio est prêt.',1);
+    const remaining=minDuration-(performance.now()-start);if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
+    if(minDuration){loadUI.classList.add('leaving');await new Promise(resolve=>setTimeout(resolve,280))}
+   }finally{hideLoading();loadMode='idle';bootComplete=true}
+  }
+ }
+ if(linkedPlaylist){navTo('playlists');await addPlaylist(linkedPlaylist);navTo('home')}
+}
+launchHome().catch(e=>{hideLoading();bootComplete=true;console.error('Lumio startup failed',e?.name||'Error')});
 
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
 })();
