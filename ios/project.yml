@@ -11,8 +11,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ludevelopp.lumio
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "8.0.5"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "8.0.6"
+        CURRENT_PROJECT_VERSION: "3"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Lumio
