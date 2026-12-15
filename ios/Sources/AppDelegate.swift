@@ -25,7 +25,14 @@ final class LibraryController: UIViewController, WKScriptMessageHandler, WKNavig
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
         config.userContentController.add(self, name: "lumioPlayer")
-        config.userContentController.addScriptMessageHandler(NativePlaylistImport(), contentWorld: .page, name: "lumioImport")
+        let importer = NativePlaylistImport { [weak self] completion in
+            guard let self = self, self.presentedViewController == nil else { completion(false); return }
+            let alert = UIAlertController(title: "Import HTTP", message: "Ton fournisseur utilise une connexion non chiffrée. Les identifiants peuvent être interceptés sur le réseau. Continuer uniquement si tu acceptes ce risque.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in completion(false) })
+            alert.addAction(UIAlertAction(title: "Importer", style: .default) { _ in completion(true) })
+            self.present(alert, animated: true)
+        }
+        config.userContentController.addScriptMessageHandler(importer, contentWorld: .page, name: "lumioImport")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.isOpaque = false
