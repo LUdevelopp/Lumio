@@ -1,9 +1,11 @@
 import Foundation
 import WebKit
 
-// Import HTTPS from the native network stack, without browser CORS.
+// Native network import, without browser CORS; HTTP requires explicit user approval.
 // Credentials are kept local and no third-party proxy is used.
 final class NativePlaylistImport: NSObject, WKScriptMessageHandlerWithReply, URLSessionDownloadDelegate {
+    private let confirmHTTP: (@escaping (Bool) -> Void) -> Void
+    init(confirmHTTP: @escaping (@escaping (Bool) -> Void) -> Void) { self.confirmHTTP = confirmHTTP; super.init() }
     private var task: URLSessionDownloadTask?
     private var file: URL?
     private var handle: FileHandle?
@@ -57,17 +59,28 @@ final class NativePlaylistImport: NSObject, WKScriptMessageHandlerWithReply, URL
         }
         if action == "begin" {
             guard let raw = body["url"] as? String, raw.count < 8192,
-                  let url = URL(string: raw), url.scheme?.lowercased() == "https",
+                  let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+                  ["https", "http"].contains(scheme),
                   url.host != nil, url.user == nil, url.password == nil else {
-                replyHandler(nil, "Le téléchargement natif exige une URL HTTPS valide."); return
+                replyHandler(nil, "Adresse de playlist non valide."); return
             }
-            reset()
-            token = UUID().uuidString
-            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 180)
-            let next = network.downloadTask(with: request)
-            task = next
-            next.resume()
-            replyHandler(["token": token], nil)
+            let start = {
+                self.reset()
+                self.token = UUID().uuidString
+                let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 180)
+                let next = self.network.downloadTask(with: request)
+                self.task = next
+                next.resume()
+                replyHandler(["token": self.token], nil)
+            }
+            if scheme == "http" {
+                guard url.host?.lowercased() == "vpn.buy4k.com" else {
+                    replyHandler(nil, "Ce domaine HTTP ne figure pas dans la configuration de cette version. Utilise HTTPS ou un fichier M3U."); return
+                }
+                confirmHTTP { allowed in
+                    if allowed { start() } else { replyHandler(nil, "Importation HTTP annulée.") }
+                }
+            } else { start() }
             return
         }
         guard !token.isEmpty, body["token"] as? String == token else {
@@ -104,8 +117,12 @@ final class NativePlaylistImport: NSObject, WKScriptMessageHandlerWithReply, URL
         // Never downgrade HTTPS or forward a request through a different origin.
         let original = task.originalRequest?.url
         let target = request.url
-        let allowed = target?.scheme == "https" && original?.host == target?.host
-            && (original?.port ?? 443) == (target?.port ?? 443)
+        let sameHost = original?.host?.lowercased() == target?.host?.lowercased()
+        let originalPort = original?.port ?? (original?.scheme == "http" ? 80 : 443)
+        let targetPort = target?.port ?? (target?.scheme == "http" ? 80 : 443)
+        let sameOrigin = original?.scheme == target?.scheme && originalPort == targetPort
+        let upgrade = original?.scheme == "http" && target?.scheme == "https" && targetPort == 443
+        let allowed = sameHost && (sameOrigin || upgrade)
         completionHandler(allowed ? request : nil)
     }
 
@@ -145,7 +162,7 @@ final class NativePlaylistImport: NSObject, WKScriptMessageHandlerWithReply, URL
     func urlSession(_ session: URLSession, task finishedTask: URLSessionTask, didCompleteWithError error: Error?) {
         guard finishedTask === task else { return }
         task = nil
-        if let _ = error, failure == nil { failure = "Connexion native interrompue ou certificat HTTPS non valide." }
+        if let _ = error, failure == nil { failure = "Connexion native interrompue (réseau, sécurité ou délai dépassé)." }
         if !ready && failure == nil { failure = "Téléchargement natif incomplet." }
     }
 }
