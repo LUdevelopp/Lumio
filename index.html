@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06070b">
+<meta name="theme-color" content="#090e16">
+<meta name="lumio-version" content="7.2.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -233,7 +234,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression du chargement"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.1 <span>Ton univers, au même endroit.</span></div></div>
+ <div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.2 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -557,7 +558,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.1 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.2 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -711,10 +712,42 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='f')fullscreen();
 });
 
+/* ---------- Mise à jour automatique ---------- */
+const APP_VERSION=document.querySelector('meta[name="lumio-version"]').content;
+let checkingUpdate=null,bootComplete=false,updatePending=null,lastUpdateCheck=0;
+function newerVersion(remote,local){if(!/^\d+(?:\.\d+){1,3}$/.test(remote))return false;const a=remote.split('.').map(Number),b=local.split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
+function applyUpdate(version){
+ if(!newerVersion(version,APP_VERSION))return false;
+ try{const key='ltv.updateAttempt.'+version,previous=Number(sessionStorage.getItem(key)||0);if(Date.now()-previous<30000)return false;sessionStorage.setItem(key,String(Date.now()))}catch{}
+ showLoading('boot','Mise à jour de Lumio');loadingProgress(-1,'Nouvelle version','Installation de Lumio '+version+'…');
+ const dest=new URL(location.href);dest.searchParams.set('_lumio',version+'-'+Date.now());location.replace(dest.href);return true;
+}
+async function checkAppUpdate(force=false,allowReload=true){
+ if(checkingUpdate)return checkingUpdate;
+ if(!force&&Date.now()-lastUpdateCheck<10000)return false;
+ lastUpdateCheck=Date.now();
+ checkingUpdate=(async()=>{
+  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),4500);
+  try{
+   const url=new URL('./index.html',location.href);url.searchParams.set('_check',String(Date.now()));
+   const response=await fetch(url.href,{cache:'no-store',signal:ctl.signal,credentials:'same-origin'});if(!response.ok)return false;
+   const html=await response.text();const doc=new DOMParser().parseFromString(html,'text/html');const remote=doc.querySelector('meta[name="lumio-version"]')?.content||'';
+   if(newerVersion(remote,APP_VERSION)){updatePending=remote;if(allowReload&&!S.loading&&!S.cur)return applyUpdate(remote);toast('Lumio '+remote+' disponible. La mise à jour sera appliquée à la prochaine ouverture.',4500)}
+   return false;
+  }catch{return false}finally{clearTimeout(timeout)}
+ })();
+ try{return await checkingUpdate}finally{checkingUpdate=null}
+}
+function checkOnReturn(){if(!bootComplete||document.visibilityState==='hidden')return;if(updatePending&&!S.loading&&!S.cur&&applyUpdate(updatePending))return;checkAppUpdate()}
+document.addEventListener('visibilitychange',checkOnReturn);
+window.addEventListener('pageshow',e=>{if(e.persisted)checkOnReturn()});
+window.addEventListener('online',checkOnReturn);
 /* ---------- Démarrage ---------- */
 (async()=>{
  showLoading('boot','Ouverture de Lumio');
  try{
+  loadingProgress(-1,'Mise à jour','Vérification de la dernière version de Lumio…');await yieldUI();
+  if(await checkAppUpdate(true))return;
   loadingProgress(-1,'Initialisation','Préparation de ton espace multimédia…');await yieldUI();
   const hp=new URLSearchParams(location.hash.slice(1));const hr=hp.get('relay'),hl=hp.get('pl');
   if(hr)setRelay(hr);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -722,10 +755,10 @@ document.addEventListener('keydown',e=>{
   if(S.active)await activate(S.active);
   else if(!S.playlists.length){S.view='playlists';render()}
  }catch(e){toast('Impossible de terminer le démarrage. '+(e.message||''),8000)}
- finally{hideLoading();loadMode='idle'}
+ finally{hideLoading();loadMode='idle';bootComplete=true}
 })();
 
-if('serviceWorker'in navigator&&0)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
 })();
 </script>
 </body>
