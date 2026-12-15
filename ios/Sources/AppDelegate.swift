@@ -29,10 +29,14 @@ final class LibraryController: UIViewController, WKScriptMessageHandler, WKNavig
             guard let self = self, self.presentedViewController == nil else { completion(false); return }
             let alert = UIAlertController(title: "Import HTTP", message: "Ton fournisseur utilise une connexion non chiffrée. Les identifiants peuvent être interceptés sur le réseau. Continuer uniquement si tu acceptes ce risque.", preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in completion(false) })
-            alert.addAction(UIAlertAction(title: "Importer", style: .default) { _ in completion(true) })
+            alert.addAction(UIAlertAction(title: "Importer", style: .default) { _ in
+                UserDefaults.standard.set(true, forKey: "lumioHTTPImportConsent")
+                completion(true)
+            })
             self.present(alert, animated: true)
         }
         config.userContentController.addScriptMessageHandler(importer, contentWorld: .page, name: "lumioImport")
+        config.userContentController.addScriptMessageHandler(NativeArtwork(), contentWorld: .page, name: "lumioArtwork")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.isOpaque = false
