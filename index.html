@@ -274,7 +274,37 @@ const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const
 /* ---------- État ---------- */
 const S={playlists:ls.get('playlists',[]),active:ls.get('active',null),channels:[],view:'live',group:'Tous',q:'',
  favs:ls.get('favs',[]),recent:ls.get('recent',[]),layout:ls.get('layout','grid'),cur:null,
- proxy:ls.get('proxy',{mode:'auto',url:'https://corsproxy.io/?url='}),loading:false};
+ proxy:ls.get('proxy',{mode:'off',url:'https://corsproxy.io/?url='}),relay:ls.get('relay',''),key:ls.get('key',null),tsfix:ls.get('tsfix',true),loading:false};
+function getKey(){if(!S.key){S.key=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/-/g,'').slice(0,24);ls.set('key',S.key)}return S.key}
+function setRelay(v){v=v.trim();if(v&&!/[?&]k=/.test(v))v=v.replace(/\/+$/,'')+'/?k='+getKey();S.relay=v;ls.set('relay',v)}
+const wrap=u=>S.relay+'&u='+encodeURIComponent(u);
+const WORKER=String.raw`const KEY="__KEY__";
+const H={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-expose-headers":"*"};
+export default{async fetch(req){
+ if(req.method==="OPTIONS")return new Response(null,{headers:H});
+ const me=new URL(req.url);
+ if(me.searchParams.get("k")!==KEY)return new Response("Forbidden",{status:403});
+ const t=me.searchParams.get("u");
+ if(!t||!/^https?:\/\//i.test(t))return new Response("Relais OK",{headers:H});
+ const h=new Headers();
+ for(const x of["range","user-agent"]){const v=req.headers.get(x);if(v)h.set(x,v)}
+ let r;try{r=await fetch(t,{headers:h,redirect:"follow"})}catch(e){return new Response("Erreur: "+e,{status:502,headers:H})}
+ const out=new Headers(r.headers);for(const k in H)out.set(k,H[k]);
+ const ct=r.headers.get("content-type")||"";
+ const isList=(/mpegurl/i.test(ct)||/\.m3u8(\?|$)/i.test(t))&&!/get\.php|player_api/i.test(t);
+ if(!isList)return new Response(r.body,{status:r.status,headers:out});
+ let txt=await r.text();
+ if(txt.indexOf("#EXT")<0)return new Response(txt,{status:r.status,headers:out});
+ const wrap=function(x){try{x=new URL(x,r.url).href}catch(e){return x}return me.origin+"/?k="+KEY+"&u="+encodeURIComponent(x)};
+ txt=txt.split(/\r?\n/).map(function(l){
+  const s=l.trim();if(!s)return l;
+  if(s[0]!=="#")return wrap(s);
+  return l.replace(/URI="([^"]+)"/g,function(m,u){return 'URI="'+wrap(u)+'"'});
+ }).join("\n");
+ out.delete("content-length");out.delete("content-encoding");
+ out.set("content-type","application/vnd.apple.mpegurl");
+ return new Response(txt,{status:r.status,headers:out});
+}};`;
 const favSet=()=>new Set(S.favs.map(c=>c.url));
 
 /* ---------- Parser M3U ---------- */
@@ -307,8 +337,11 @@ https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tear
 /* ---------- Réseau ---------- */
 async function fetchText(url){
  const p=S.proxy,tries=[];
- if(p.mode!=='always')tries.push(url);
- if(p.mode!=='off'){
+ const blocked=/^http:/i.test(url)&&location.protocol==='https:';
+ if(S.relay)tries.push(wrap(url));
+ if(blocked)tries.push(url.replace(/^http:/i,'https:'));
+ else if(p.mode!=='always')tries.push(url);
+ if(p.mode!=='off'&&!S.relay){
   const chain=[...new Set([p.url,'https://corsproxy.io/?url=','https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest='].filter(Boolean))];
   for(const x of chain)tries.push(x+encodeURIComponent(url));
  }
@@ -338,7 +371,7 @@ async function addPlaylist({name,url,text}){
   toast(`${ch.length.toLocaleString('fr-FR')} chaînes chargées`);
  }catch(e){
   let m=e.message||'Erreur';
-  if(/Failed to fetch|Load failed|NetworkError|abort|HTTP/i.test(m))m=location.protocol==='file:'?'Page ouverte en local : le téléchargement est bloqué. Héberge le fichier (Netlify Drop) ou importe ton .m3u.':'Téléchargement impossible (CORS ou lien refusé). Importe ton fichier .m3u dans « Importer un fichier », ou colle son contenu.';
+  if(/Failed to fetch|Load failed|NetworkError|abort|HTTP/i.test(m))m=(/^http:/i.test(url||'')&&location.protocol==='https:'&&!S.relay)?'Lien en http:// bloqué sur un site HTTPS. Configure le Relais dans Réglages (une seule fois), ou importe ton fichier .m3u.':location.protocol==='file:'?'Page ouverte en local : le téléchargement est bloqué. Héberge le fichier (Netlify Drop) ou importe ton .m3u.':'Téléchargement impossible (CORS ou lien refusé). Importe ton fichier .m3u dans « Importer un fichier », ou colle son contenu.';
   toast(m,5000);
  }
  S.loading=false;render();
@@ -373,7 +406,7 @@ function renderNav(){
 }
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const ini=n=>(n.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('')||'TV').toUpperCase();
-function logoHTML(c){const h=hue(c.name);return `<div class="lg" style="background:linear-gradient(135deg,hsl(${h} 60% 32%),hsl(${(h+50)%360} 70% 22%))"><span class="ini">${esc(ini(c.name))}</span>${c.logo?`<img src="${esc(c.logo)}" loading="lazy" referrerpolicy="no-referrer" alt="">`:''}</div>`}
+function logoHTML(c){const h=hue(c.name);return `<div class="lg" style="background:linear-gradient(135deg,hsl(${h} 60% 32%),hsl(${(h+50)%360} 70% 22%))"><span class="ini">${esc(ini(c.name))}</span>${c.logo?`<img src="${esc(location.protocol==='https:'?c.logo.replace(/^http:/i,'https:'):c.logo)}" loading="lazy" referrerpolicy="no-referrer" alt="">`:''}</div>`}
 const match=c=>!S.q||c.name.toLowerCase().includes(S.q)||c.group.toLowerCase().includes(S.q);
 function items(){
  if(S.view==='fav')return S.favs.filter(match);
@@ -428,6 +461,11 @@ function renderPlaylists(){
 function renderSettings(){
  const p=S.proxy;
  $('#body').innerHTML=`
+ <div class="panel"><h3>Relais personnel (recommandé)</h3><p class="d">Permet de lire les flux en http:// et de charger les playlists bloquées. Gratuit, à créer une seule fois sur ton compte Cloudflare.</p>
+  <ol style="margin:0 0 14px;padding-left:20px;color:var(--m);font-size:13px;line-height:1.8"><li>Touche « Copier le code » ci-dessous.</li><li>Sur <b style="color:var(--t)">dash.cloudflare.com</b> : Workers &amp; Pages → Create → Hello World → Deploy → Edit code.</li><li>Efface tout, colle le code, puis Deploy.</li><li>Copie l'adresse en <b style="color:var(--t)">.workers.dev</b> et colle-la plus bas.</li></ol>
+  <div class="row"><button class="btn sm" id="rCopy">${ic('up')} Copier le code du relais</button></div>
+  <div class="set"><div style="flex:1;min-width:200px"><b>Adresse du relais</b><span>${S.relay?'✅ Relais actif':'Non configuré'}</span></div><input class="field" id="sRelay" value="${esc(S.relay)}" placeholder="https://mon-relais.workers.dev" style="flex:2" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  <div class="set"><div><b>Convertir .ts en .m3u8</b><span>Nécessaire sur iPhone pour les flux Xtream</span></div><select class="field" id="sTs"><option value="1" ${S.tsfix?'selected':''}>Oui</option><option value="0" ${S.tsfix?'':'selected'}>Non</option></select></div></div>
  <div class="panel"><h3>Affichage</h3>
   <div class="set"><div><b>Mise en page des chaînes</b><span>Grille avec logos ou liste compacte</span></div><select class="field" id="sLayout"><option value="grid" ${S.layout==='grid'?'selected':''}>Grille</option><option value="list" ${S.layout==='list'?'selected':''}>Liste</option></select></div></div>
  <div class="panel"><h3>Réseau</h3><p class="d">Beaucoup de serveurs IPTV bloquent le téléchargement direct depuis un navigateur (CORS). Un proxy permet de contourner ça.</p>
@@ -461,7 +499,7 @@ function poke(){stage.classList.add('show');clearTimeout(hideT);hideT=setTimeout
 function destroy(){if(hls){hls.destroy();hls=null}vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show')}
 function fail(msg){
  const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
- ov(`<div class="err"><b>Lecture impossible</b><p>${esc(mixed?'Ce flux est en HTTP et ta page est en HTTPS : le navigateur le bloque.':msg||'Le flux ne répond pas ou son format n\'est pas pris en charge par le navigateur.')}</p><button class="btn sm" id="retry">${ic('ref')} Réessayer</button></div>`);
+ ov(`<div class="err"><b>Lecture impossible</b><p>${esc(mixed&&!S.relay?'Ce flux est en HTTP et ta page est en HTTPS : le navigateur le bloque. Configure le Relais dans Réglages.':msg||'Le flux ne répond pas ou son format n\'est pas pris en charge par le navigateur.')}</p><button class="btn sm" id="retry">${ic('ref')} Réessayer</button></div>`);
 }
 function play(c){
  S.cur=c;retry=0;
@@ -474,7 +512,13 @@ function play(c){
  try{navigator.mediaSession.metadata=new MediaMetadata({title:c.name,artist:c.group,artwork:c.logo?[{src:c.logo}]:[]})}catch{}
  if(innerWidth<=1180)window.scrollTo({top:0,behavior:'smooth'});
 }
-function load(url){
+function srcFor(u){
+ if(S.tsfix)u=u.replace(/(\/live\/[^\/]+\/[^\/]+\/\d+)\.ts(\?.*)?$/i,'$1.m3u8$2');
+ if(!/^http:/i.test(u))return u;
+ if(S.relay)return wrap(u);
+ return location.protocol==='https:'?u.replace(/^http:/i,'https:'):u;
+}
+function load(url){url=srcFor(url);
  const isHls=/\.m3u8?(\?|$)/i.test(url)||!/\.(mp4|webm|mkv|ts|mp3|aac)(\?|$)/i.test(url);
  const native=vid.canPlayType('application/vnd.apple.mpegurl');
  if(isHls&&!native&&window.Hls&&Hls.isSupported()){
@@ -551,12 +595,17 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#goUrl')){const u=$('#inUrl').value.trim();if(!/^https?:\/\//i.test(u))return toast('Entre un lien commençant par http(s)://');addPlaylist({name:$('#inName').value.trim(),url:u});return}
  if(e.target.closest('#goText')){const t=$('#inText').value;if(!t.includes('#EXT'))return toast('Contenu M3U invalide');addPlaylist({name:$('#inName').value.trim()||'Playlist collée',text:t});return}
  if(e.target.closest('#goDemo')){addPlaylist({name:'Démo',text:DEMO});return}
+ if(e.target.closest('#rCopy')){const code=WORKER.replace('__KEY__',getKey());
+  const ok=()=>toast('Code copié. Colle-le dans Cloudflare.',4000);
+  (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(ok).catch(()=>{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch{toast('Copie impossible')}t.remove()});return}
  if(e.target.closest('#cRecent')){S.recent=[];ls.set('recent',[]);render();toast('Historique vidé');return}
  if(e.target.closest('#cFav')){S.favs=[];ls.set('favs',[]);render();renderNow();toast('Favoris supprimés');return}
  if(e.target.closest('#cAll')&&confirm('Tout supprimer ?')){Object.keys(localStorage).filter(k=>k.startsWith('ltv.')).forEach(k=>localStorage.removeItem(k));indexedDB.deleteDatabase('ltv');location.reload()}
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='inFile'&&e.target.files[0]){const f=e.target.files[0];const r=new FileReader();r.onload=()=>addPlaylist({name:$('#inName')?.value.trim()||f.name.replace(/\.\w+$/,''),text:String(r.result)});r.readAsText(f)}
+ if(e.target.id==='sRelay'){setRelay(e.target.value);toast(S.relay?'Relais enregistré':'Relais retiré');renderSettings()}
+ if(e.target.id==='sTs'){S.tsfix=e.target.value==='1';ls.set('tsfix',S.tsfix)}
  if(e.target.id==='sLayout'){S.layout=e.target.value;ls.set('layout',S.layout)}
  if(e.target.id==='sMode'){S.proxy.mode=e.target.value;ls.set('proxy',S.proxy)}
  if(e.target.id==='sProxy'){S.proxy.url=e.target.value.trim();ls.set('proxy',S.proxy)}
