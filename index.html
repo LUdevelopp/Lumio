@@ -345,12 +345,13 @@ async function fetchText(url){
   const chain=[...new Set([p.url,'https://corsproxy.io/?url=','https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest='].filter(Boolean))];
   for(const x of chain)tries.push(x+encodeURIComponent(url));
  }
- let err=new Error('Aucune méthode de téléchargement');
+ let err=new Error('Aucune méthode de téléchargement');const errs=[];
  for(const u of tries){
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);const r=await fetch(u,{cache:'no-store',signal:ctl.signal});clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);
    const t=await r.text();if(!t.includes('#EXT'))throw new Error('Ce lien ne contient pas de playlist M3U');return t}
-  catch(e){err=e}
+  catch(e){err=e;errs.push((S.relay&&u.startsWith(S.relay)?'relais':'direct')+': '+(e.name==='AbortError'?'délai dépassé':e.message))}
  }
+ if(errs.length)err=new Error(errs.join(' | '));
  throw err;
 }
 
@@ -370,9 +371,9 @@ async function addPlaylist({name,url,text}){
   S.active=id;S.channels=ch;S.group='Tous';savePl();S.view='live';
   toast(`${ch.length.toLocaleString('fr-FR')} chaînes chargées`);
  }catch(e){
-  let m=e.message||'Erreur';
+  let m=e.message||'Erreur';const det=m;
   if(/Failed to fetch|Load failed|NetworkError|abort|HTTP/i.test(m))m=(/^http:/i.test(url||'')&&location.protocol==='https:'&&!S.relay)?'Lien en http:// bloqué sur un site HTTPS. Configure le Relais dans Réglages (une seule fois), ou importe ton fichier .m3u.':location.protocol==='file:'?'Page ouverte en local : le téléchargement est bloqué. Héberge le fichier (Netlify Drop) ou importe ton .m3u.':'Téléchargement impossible (CORS ou lien refusé). Importe ton fichier .m3u dans « Importer un fichier », ou colle son contenu.';
-  toast(m,5000);
+  toast(det!==m?m+' ['+det+']':m,12000);
  }
  S.loading=false;render();
 }
