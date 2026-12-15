@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.3.0">
+<meta name="lumio-version" content="7.4.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -12,7 +12,8 @@
 <title>Lumio TV — Lecteur IPTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.2/dist/mpegts.js"></script>
 <style>
 :root{--bg:#06070b;--s1:rgba(255,255,255,.045);--s2:rgba(255,255,255,.08);--b:rgba(255,255,255,.09);--t:#eef0f7;--m:#8b90a6;--a:#7c5cff;--a2:#22d3ee;--pink:#ff4d8d;--ok:#34d399;--r:18px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -198,6 +199,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
 .lumio-loading{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 75% 15%,#19433e 0,transparent 52%),#090e16;padding:calc(22px + var(--sat)) 20px calc(22px + var(--sab));color:#f2f5fa}.lumio-loading[hidden]{display:none}.loading-shell{width:min(100%,460px);min-width:0;display:flex;flex-direction:column;gap:46px}.loading-brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:-.05em}.loading-brand span{display:block;color:#a6c0c6;font-size:9px;letter-spacing:.14em;font-weight:700;margin-top:3px}.loading-logo{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;background:#30d3b0;color:#09221e;box-shadow:0 12px 40px #30d3b02b}.loading-logo svg{width:27px;height:27px;fill:currentColor}.loading-content{padding:24px;border:1px solid #2b444e;background:#111b29cc;border-radius:22px;box-shadow:0 22px 65px #0003}.loading-kicker{font-size:10px;font-weight:800;letter-spacing:.17em;color:#7cebd3}.loading-content h2{font-size:26px;line-height:1.15;letter-spacing:-.04em;margin:12px 0}.loading-content p{font-size:13px;color:#a9bacb;line-height:1.55;min-height:42px;margin:0 0 25px;overflow-wrap:anywhere}.loading-meter{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#c4d2de;margin-bottom:10px}.loading-meter strong{color:#7cebd3;font-size:15px;font-variant-numeric:tabular-nums}.loading-content progress{display:block;width:100%;height:10px;border:0;border-radius:20px;overflow:hidden;appearance:none;-webkit-appearance:none;background:#273746;color:#30d3b0;accent-color:#30d3b0}.loading-content progress::-webkit-progress-bar{background:#273746;border-radius:20px}.loading-content progress::-webkit-progress-value{background:linear-gradient(90deg,#21b995,#74eacb);border-radius:20px}.loading-content progress::-moz-progress-bar{background:#30d3b0;border-radius:20px}.loading-content progress:not([value]){background:linear-gradient(90deg,#273746 20%,#30d3b0 48%,#273746 76%);background-size:230% 100%;animation:lumioLoad 1.4s linear infinite}.loading-content progress:not([value])::-webkit-progress-bar{background:transparent}@keyframes lumioLoad{to{background-position:-230% 0}}.loading-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:20px}.loading-steps[hidden]{display:none}.loading-steps span{font-size:10px;overflow-wrap:anywhere;color:#8da2b6;border-top:2px solid #304153;padding-top:7px}.loading-steps span.active{color:#a1f2de;border-color:#30d3b0}.loading-steps span.done{color:#b4d7cf;border-color:#247d6b}.loading-count{font-size:12px;color:#abc4cf;font-variant-numeric:tabular-nums;margin-top:16px;min-height:16px}.loading-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.1em;color:#8ea3b8;font-weight:700}.loading-footer span{letter-spacing:0;font-weight:500}.loading-lock{overflow:hidden!important}@media(prefers-reduced-motion:reduce){.loading-content progress:not([value]){animation:none}}@media(max-width:370px){.loading-content{padding:18px}.loading-steps span{font-size:9px}}
 /* Lumio 7.3 — cinematic identity */
 .lumio-loading{isolation:isolate;background:#070c14;overflow:auto}.splash-atmosphere{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 50% 20%,#123b3c 0,transparent 58%)}.splash-orb{position:absolute;width:60vw;min-width:260px;aspect-ratio:1;border-radius:50%;filter:blur(75px);opacity:.28;animation:orbDrift 7s ease-in-out infinite alternate}.orb-one{background:#1ee0b6;top:-25%;left:-20%}.orb-two{background:#5770ff;right:-25%;bottom:-15%;animation-delay:-3s}.splash-grid{position:absolute;inset:0;background-image:linear-gradient(#b1fff00a 1px,transparent 1px),linear-gradient(90deg,#b1fff00a 1px,transparent 1px);background-size:45px 45px;mask-image:radial-gradient(ellipse at center,#000,transparent 75%)}.loading-shell{gap:20px;position:relative}.loading-brand{flex-direction:column;justify-content:center;text-align:center;gap:12px;animation:brandReveal .85s cubic-bezier(.16,1,.3,1) both}.splash-mark{width:128px;height:128px;position:relative;display:grid;place-items:center}.loading-logo{width:86px;height:86px;border-radius:26px;background:linear-gradient(145deg,#9ffce5,#29cbaa 70%,#169a85);box-shadow:0 0 45px #32dbad50,inset 0 1px 2px #fff8;animation:markReveal .9s cubic-bezier(.16,1,.3,1) both}.loading-logo svg{width:54px;height:54px;fill:none;stroke:none}.splash-ring{position:absolute;inset:5px;border:1px solid #68f6d23a;border-top-color:#a6ffe4;border-right-color:transparent;border-radius:50%;animation:orbit 2.8s linear infinite}.ring-two{inset:-5px;border:1px dashed #91fce129;border-bottom-color:#91fce1a0;animation-duration:6s;animation-direction:reverse}.splash-word{font-size:52px;font-weight:800;letter-spacing:-.08em;line-height:1}.splash-word span{margin-top:9px;font-size:9px;letter-spacing:.25em}.loading-content{background:#101a28e8;border-color:#263e49;backdrop-filter:blur(15px);animation:panelReveal .65s .12s both;padding:22px}.loading-content h2{font-size:23px;margin:9px 0}.loading-content p{margin-bottom:17px;min-height:0}.loading-content progress{height:8px}.loading-steps{margin-top:13px}.loading-count{margin-top:11px}.loading-footer{padding:0 3px}.live-stats{margin-top:17px;border-top:1px solid #ffffff10;padding-top:13px}.live-stats[hidden]{display:none}.stats-total{display:flex;justify-content:space-between;align-items:baseline;color:#a8c0ce;font-size:12px;gap:10px}.stats-total strong{font-size:27px;color:#a1f2de;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.stats-grid>div{background:#172435;border:1px solid #283a4b;border-radius:10px;display:flex;flex-direction:column;gap:5px;align-items:center;padding:9px 2px;min-width:0}.stats-grid svg{width:17px;height:17px;color:#79ddc8}.stats-grid strong{font-size:clamp(11px,3.8vw,16px);font-variant-numeric:tabular-nums;letter-spacing:-.04em}.stats-grid span{font-size:9px;color:#b1bfce}.logo svg{width:29px;height:29px;fill:none;stroke:none;color:#08241f}.loading-shell:has(.live-stats:not([hidden])) .splash-mark{width:85px;height:85px}.loading-shell:has(.live-stats:not([hidden])) .loading-logo{width:62px;height:62px;border-radius:18px}.loading-shell:has(.live-stats:not([hidden])) .loading-logo svg{width:40px;height:40px}.loading-shell:has(.live-stats:not([hidden])) .splash-word{font-size:36px}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes orbDrift{to{transform:translate(18%,20%) scale(1.25)}}@keyframes brandReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes markReveal{from{opacity:0;transform:scale(.7) rotate(-12deg)}to{opacity:1;transform:none}}@keyframes panelReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media(max-height:700px){.loading-shell{gap:12px}.loading-brand{gap:6px}.splash-mark{width:88px;height:88px}.loading-logo{width:62px;height:62px}.loading-logo svg{width:40px;height:40px}.splash-word{font-size:36px}.loading-content{padding:16px}}@media(prefers-reduced-motion:reduce){.splash-orb,.splash-ring,.loading-brand,.loading-logo,.loading-content{animation:none!important}}
+.attempt-status{display:grid;gap:8px;justify-items:center}.attempt-status b{font-size:14px}.attempt-status small{font-size:11px;color:#a8c0ce}.engine-strip{display:flex;align-items:center;justify-content:space-between;padding:0 14px 12px;color:#a5b8c6;font-size:11px;gap:8px}.engine-strip button{color:#7cebd3;background:#183831;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}.stage .playback-error{max-width:100%;width:100%;min-width:0}.stage .playback-error p{margin:0 0 4px}.playback-error .error-actions{gap:5px;margin-top:8px}.playback-error small{display:block;max-height:30px;overflow:hidden}.stage .playback-error .btn{font-size:10px;padding:7px 9px}.stage:has(.playback-error) .ctl{opacity:0;pointer-events:none}.stage:has(.playback-error) .ov{padding:10px 12px}.stage:has(.playback-error) .top{opacity:0}@media(max-width:370px){.stage .playback-error .btn{font-size:9px;padding:6px 7px}.stage .playback-error p{font-size:11px}}
 </style>
 </head>
 <body>
@@ -237,7 +239,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.3 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.4 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -269,7 +271,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
       <button class="cb" id="bFull" aria-label="Plein écran"><svg class="i"><use href="#i-full"/></svg></button>
      </div>
     </div>
-    <div id="seekBox" class="seek-box hidden"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="duration">0:00</span></div><div class="now" id="now"></div>
+    <div id="seekBox" class="seek-box hidden"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="duration">0:00</span></div><div class="now" id="now"></div><div class="engine-strip"><span id="engineStatus">Lecteur automatique</span><button id="nowVLC" type="button">VLC ↗</button></div>
    </div>
   </section>
 
@@ -555,7 +557,7 @@ function renderPlaylists(){
 function renderSettings(){
  const p=S.proxy;
  $('#body').innerHTML=`
- <div class="panel"><h3>Relais personnel (recommandé)</h3><p class="d">Permet de lire les flux en http:// et de charger les playlists bloquées. Gratuit, à créer une seule fois sur ton compte Cloudflare.</p>
+ <div class="panel"><h3>Diagnostic du lecteur</h3><p class="d">Teste Lumio avec des vidéos publiques de démonstration pour distinguer un problème de lecteur d’un problème de source.</p><div class="row"><button class="btn sm" id="testHls">Tester HLS</button><button class="btn sm g" id="testMp4">Tester MP4</button></div><div class="hint">Safari : ${vid.canPlayType("application/vnd.apple.mpegurl")?"HLS disponible":"HLS natif indisponible"} · HLS.js : ${engineFeatures().hls?"disponible":"indisponible"} · MPEG-TS : ${engineFeatures().ts?"disponible":"indisponible"}. Pour les MKV ou les codecs non gérés par Safari, installe <a href="https://apps.apple.com/fr/app/vlc-media-player/id650377962" target="_blank" rel="noopener noreferrer">VLC pour iPhone</a>.</div></div><div class="panel"><h3>Relais personnel (recommandé)</h3><p class="d">Permet de lire les flux en http:// et de charger les playlists bloquées. Gratuit, à créer une seule fois sur ton compte Cloudflare.</p>
   <ol style="margin:0 0 14px;padding-left:20px;color:var(--m);font-size:13px;line-height:1.8"><li>Touche « Copier le code » ci-dessous.</li><li>Sur <b style="color:var(--t)">dash.cloudflare.com</b> : Workers &amp; Pages → Create → Hello World → Deploy → Edit code.</li><li>Efface tout, colle le code, puis Deploy.</li><li>Copie l'adresse en <b style="color:var(--t)">.workers.dev</b> et colle-la plus bas.</li></ol>
   <div class="row"><button class="btn sm" id="rCopy">${ic('up')} Copier le code du relais</button></div>
   <div class="set"><div style="flex:1;min-width:200px"><b>Adresse du relais</b><span>${S.relay?'✅ Relais actif':'Non configuré'}</span></div><input class="field" id="sRelay" value="${esc(S.relay)}" placeholder="https://mon-relais.workers.dev" style="flex:2" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -570,7 +572,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.3 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.4 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -585,24 +587,33 @@ function render(){
 }
 
 /* ---------- Lecteur ---------- */
-const vid=$('#vid'),stage=$('#stage');let hls=null,retry=0,hideT,loadT,loadingAttempt=0;
+const vid=$('#vid'),stage=$('#stage');let hls=null,tsPlayer=null,retry=0,hideT,loadT,loadingAttempt=0,session=null,activeEngine=null,switching=false,diagnosticMode=false;
 function ov(html){const o=$('#ov');o.innerHTML=html||'';o.classList.toggle('show',!!html)}
 const spinner='<div class="spin"></div>';
 function setPP(){$('#bPlay').innerHTML=ic(vid.paused?'play':'pause')}
 function poke(){stage.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!vid.paused)stage.classList.remove('show')},3200)}
-function destroy(){$('#seekBox').classList.add('hidden');clearTimeout(loadT);loadingAttempt++;if(hls){hls.destroy();hls=null}vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show')}
+function destroy(){
+ switching=true;session=null;activeEngine=null;loadingAttempt++;clearTimeout(loadT);$('#seekBox').classList.add('hidden');releaseEngine();switching=false;
+}
+function releaseEngine(){
+ if(hls){try{hls.destroy()}catch{}hls=null}if(tsPlayer){try{tsPlayer.pause();tsPlayer.unload();tsPlayer.detachMediaElement();tsPlayer.destroy()}catch{}tsPlayer=null}
+ vid.pause();vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show');
+}
 function fail(msg,det){
  clearTimeout(loadT);const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
- const explanation=mixed&&!S.relay?'Ce flux utilise HTTP. Un site HTTPS ne peut pas lire un flux non sécurisé directement. Demande une adresse HTTPS à ton fournisseur.':msg||'Le serveur ne répond pas ou le format vidéo n’est pas compatible avec ce navigateur.';
- ov('<div class="err"><b>Lecture indisponible</b><p>'+esc(explanation)+'</p>'+(det?'<small>'+esc(det)+'</small>':'')+'<div class="error-actions"><button class="btn sm" id="retry">'+ic('ref')+' Réessayer</button><button class="btn sm g" data-nav="settings">Réglages</button></div></div>');
+ const explanation=mixed&&!S.relay?'Flux HTTP non sécurisé : Safari exige une source HTTPS compatible.':msg||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
+ const details=session?.errors?.join(' · ')||det||'';
+ ov('<div class="err playback-error"><b>Lecture indisponible</b><p>'+esc(explanation)+'</p>'+(details?'<small>'+esc(details.slice(0,220))+'</small>':'')+'<div class="error-actions"><button class="btn sm" id="retry">'+ic('ref')+' Réessayer</button><button class="btn sm g" id="externalVLC">Ouvrir dans VLC</button><button class="btn sm g" id="copyStream">Copier le lien</button><button class="btn sm g" data-nav="settings">Diagnostic</button></div></div>');setPP();
 }
+function externalPlayback(){if(!S.cur)return;const u=S.cur.url;if(!/^(https?|rtsp|rtmp):\/\//i.test(u))return toast('Adresse de lecture non valide');location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u)}
+async function copyStream(){if(!S.cur)return;try{await navigator.clipboard.writeText(S.cur.url);toast('Lien copié. Ouvre VLC puis Flux réseau.')}catch{toast('Copie indisponible sur ce navigateur. Utilise VLC.')} }
 
 function play(c){
- S.cur=c;retry=0;
+ S.cur=c;retry=0;diagnosticMode=!!c.demo;
  $('#player').classList.remove('idle');$('#idleBox').classList.add('hidden');
  $('#bQ').style.display='none';
- S.recent=[c,...S.recent.filter(r=>r.url!==c.url)].slice(0,30);ls.set('recent',S.recent);
- renderNow();destroy();$('.top .badge').textContent=['movies','series'].includes(category(c))?'VIDÉO':'DIRECT';ov(spinner);load(c.url);poke();
+ // Historique enregistré seulement après un démarrage réel.
+ renderNow();destroy();$('#engineStatus').textContent='Préparation du lecteur';$('.top .badge').textContent=['movies','series'].includes(category(c))?'VIDÉO':'DIRECT';ov(spinner);load(c.url);poke();
  document.querySelectorAll('#grid .card').forEach(el=>el.classList.toggle('on',cur[+el.dataset.i]?.url===c.url));
  renderNav();
  try{navigator.mediaSession.metadata=new MediaMetadata({title:c.name,artist:c.group,artwork:c.logo?[{src:c.logo}]:[]})}catch{}
@@ -613,20 +624,50 @@ function srcFor(u){
  if(/^http:/i.test(u)&&location.protocol==='https:')return S.relay?wrap(u):'';
  return u;
 }
+function enginePlan(original,isLive,features){
+ const path=String(original).split(/[?#]/)[0].toLowerCase();
+ const plans=[];const add=x=>{if(!plans.includes(x))plans.push(x)};
+ if(/\.m3u8?$/.test(path)){if(features.nativeHls)add('native');if(features.hls)add('hls');add('native')}
+ else if(/\.(ts|m2ts|mts|flv)$/.test(path)){if(features.ts)add(path.endsWith('.flv')?'flv':'ts');add('native')}
+ else if(/\.(mp4|m4v|mov|webm|mkv|avi|wmv|mp3|aac|ogg|ogv)$/.test(path)){add('native')}
+ else if(isLive){if(features.nativeHls)add('native');if(features.hls)add('hls');if(features.ts)add('ts');add('native')}
+ else{add('native');if(features.hls)add('hls')}
+ return plans;
+}
+function engineFeatures(){let ts=false;try{ts=!!(window.mpegts&&mpegts.isSupported())}catch{}return {nativeHls:!!vid.canPlayType('application/vnd.apple.mpegurl'),hls:!!(window.Hls&&Hls.isSupported()),ts}}
 function load(original){
- const url=srcFor(original),attempt=++loadingAttempt;
- if(!url){fail('Ce protocole n’est pas pris en charge par le navigateur. Utilise une source HTTPS compatible.');return}
- if(/\.(mkv|avi|flv|wmv)([?#]|$)/i.test(original)){fail('Ce format n’est pas pris en charge de façon fiable sur le Web. Demande une version MP4 ou HLS.');return}
- const isHls=/\.m3u8?([?#]|$)/i.test(original)||!/[.](mp4|m4v|mov|webm|ts|mp3|aac)([?#]|$)/i.test(original);
- const native=vid.canPlayType('application/vnd.apple.mpegurl');
- const start=()=>vid.play().catch(e=>{if(attempt!==loadingAttempt)return;if(e.name==='NotAllowedError'){clearTimeout(loadT);ov('<div class="err"><b>Prêt à lire</b><button class="btn sm" id="manualPlay">'+ic('play')+' Lancer la lecture</button></div>')}else if(e.name!=='AbortError')fail('Ce flux ne peut pas être démarré. Vérifie sa disponibilité et son format.')});
- loadT=setTimeout(()=>{if(attempt===loadingAttempt&&vid.readyState<3)fail('Le flux ne répond pas dans le délai prévu. Vérifie ta connexion et ton fournisseur.')},22000);
- if(isHls&&!native&&window.Hls&&Hls.isSupported()){
-  const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30,manifestLoadingMaxRetry:2});
-  engine.attachMedia(vid);engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(attempt===loadingAttempt)engine.loadSource(url)});
-  engine.on(Hls.Events.MANIFEST_PARSED,(_,d)=>{if(attempt===loadingAttempt){start();buildQ(d.levels)}});
-  engine.on(Hls.Events.ERROR,(_,d)=>{if(attempt!==loadingAttempt||!d.fatal)return;if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&retry++<2){engine.startLoad();return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<2){engine.recoverMediaError();return}fail(null,'HLS : '+d.details+(d.response?.code?' · HTTP '+d.response.code:''))});
- }else{vid.src=url;start()}
+ const url=srcFor(original);if(!url){fail('Cette source nécessite un lecteur externe ou une adresse HTTPS.');return}
+ const isLive=!['movies','series'].includes(category(S.cur));
+ const run={original,url,isLive,plans:enginePlan(original,isLive,engineFeatures()),errors:[],position:-1,token:++loadingAttempt,played:false,failed:false};
+ session=run;nextEngine(run);
+}
+function nextEngine(run,reason){
+ if(session!==run||run.failed)return;
+ if(reason)run.errors.push(reason);
+ clearTimeout(loadT);const kind=run.plans[++run.position];
+ if(!kind){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;fail(null);return}
+ const attempt=++loadingAttempt;run.token=attempt;switching=true;activeEngine=null;releaseEngine();switching=false;retry=0;
+ const name={native:'Safari / HTML5',hls:'HLS.js',ts:'MPEG-TS',flv:'FLV'}[kind];
+ activeEngine={kind,name,attempt};ov('<div class="attempt-status"><div class="spin"></div><b>Connexion au flux…</b><small>'+esc(name)+' · tentative '+(run.position+1)+'/'+run.plans.length+'</small></div>');
+ $('#engineStatus').textContent=name+' · connexion';
+ const current=()=>session===run&&loadingAttempt===attempt&&!run.failed;
+ const fallback=reason=>{if(current())nextEngine(run,name+' : '+reason)};
+ const arm=()=>{clearTimeout(loadT);loadT=setTimeout(()=>{if(current()&&vid.readyState<3)fallback('délai dépassé')},18000)};
+ const start=()=>{if(!current())return;try{const p=vid.play();if(p&&p.catch)p.catch(e=>{if(!current())return;if(e.name==='NotAllowedError'){clearTimeout(loadT);ov('<div class="err"><b>Prêt à lire</b><button class="btn sm" id="manualPlay">'+ic('play')+' Lancer la lecture</button></div>')}else if(e.name!=='AbortError')fallback(e.name||'lecture impossible')})}catch(e){fallback(e.name||'lecture impossible')}};
+ arm();
+ try{
+  if(kind==='hls'){
+   const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30,manifestLoadingMaxRetry:1});
+   engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(current())engine.loadSource(run.url)});
+   engine.on(Hls.Events.MANIFEST_PARSED,(_,d)=>{if(current()){buildQ(d.levels);start()}});
+   engine.on(Hls.Events.ERROR,(_,d)=>{if(!current()||!d.fatal)return;const status=d.response?.code;if(status===401||status===403){run.failed=true;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<1){engine.recoverMediaError();return}fallback(d.details||'erreur HLS')});
+   engine.attachMedia(vid);
+  }else if(kind==='ts'||kind==='flv'){
+   const engine=tsPlayer=mpegts.createPlayer({type:kind==='flv'?'flv':'mpegts',isLive:run.isLive,url:run.url},{enableWorker:false,enableStashBuffer:true,stashInitialSize:384,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:false});
+   engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){run.failed=true;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
+   engine.attachMediaElement(vid);engine.load();start();
+  }else{vid.src=run.url;start()}
+ }catch(e){fallback(e.name||'moteur indisponible')}
 }
 
 function buildQ(levels){
@@ -660,11 +701,11 @@ function fullscreen(){
  else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();
  else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen();
 }
-vid.addEventListener('playing',()=>{clearTimeout(loadT);ov('');setPP();poke()});
-vid.addEventListener('waiting',()=>{if(S.cur&&!$('#ov .err')){ov(spinner);clearTimeout(loadT);const attempt=loadingAttempt;loadT=setTimeout(()=>{if(attempt===loadingAttempt&&vid.readyState<3)fail('La lecture reste en attente. Le serveur est peut-être indisponible.')},22000)}});
+vid.addEventListener('playing',()=>{if(switching||!session||session.failed)return;clearTimeout(loadT);ov('');setPP();poke();$('#engineStatus').textContent=(activeEngine?.name||'Lecteur')+' · lecture active';if(!session.played){session.played=true;if(S.cur&&!diagnosticMode){S.recent=[S.cur,...S.recent.filter(r=>r.url!==S.cur.url)].slice(0,30);ls.set('recent',S.recent);renderNav()}}});
+vid.addEventListener('waiting',()=>{if(!switching&&session&&!session.failed&&!$('#ov .err')){ov(spinner);clearTimeout(loadT);const run=session,attempt=loadingAttempt;loadT=setTimeout(()=>{if(session===run&&attempt===loadingAttempt&&vid.readyState<3)nextEngine(run,'mise en mémoire tampon prolongée')},22000)}});
 vid.addEventListener('pause',()=>{setPP();stage.classList.add('show')});
 vid.addEventListener('play',setPP);
-vid.addEventListener('error',()=>{if(S.cur&&vid.getAttribute('src'))fail(null,'Lecteur natif · code '+(vid.error?vid.error.code:'?'))});
+vid.addEventListener('error',()=>{if(!switching&&session&&!session.failed&&activeEngine?.kind==='native'&&vid.getAttribute('src')&&vid.error)nextEngine(session,'Safari · code '+vid.error.code)});
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.lg'))t.remove()},true);document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.lg'))t.classList.add('loaded')},true);
 vid.addEventListener('volumechange',()=>{$('#bMute').innerHTML=ic(vid.muted||vid.volume===0?'mute':'vol')});
 stage.addEventListener('pointermove',poke);
@@ -678,8 +719,8 @@ $('#bFull').onclick=fullscreen;
 $('#bPip').onclick=async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(vid.requestPictureInPicture)await vid.requestPictureInPicture();else if(vid.webkitSetPresentationMode)vid.webkitSetPresentationMode(vid.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');else toast('Image dans l\'image indisponible')}catch{toast('Image dans l\'image indisponible')}};
 $('#bQ').onclick=e=>{e.stopPropagation();$('#qmenu').classList.toggle('show')};
 $('#qmenu').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!hls)return;hls.currentLevel=+b.dataset.q;$('#bQ').textContent=b.textContent;$('#qmenu').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#qmenu').classList.remove('show')};
-$('#ov').onclick=e=>{if(e.target.closest('#retry')&&S.cur)play(S.cur);if(e.target.closest('#manualPlay'))vid.play().then(()=>ov('')).catch(()=>fail('La lecture n’a pas pu démarrer.'))};
-$('#now').onclick=e=>{if(e.target.closest('#nowFav')){toggleFav(S.cur);if(S.view==='fav')render()}if(e.target.closest('#nowClose'))stop()};
+$('#ov').onclick=e=>{if(e.target.closest('#retry')&&S.cur)play(S.cur);if(e.target.closest('#externalVLC'))externalPlayback();if(e.target.closest('#copyStream'))copyStream();if(e.target.closest('#manualPlay'))vid.play().then(()=>ov('')).catch(()=>{if(session&&!session.failed)nextEngine(session,'lecture manuelle refusée')})};
+$('#now').onclick=e=>{if(e.target.closest('#nowFav')){toggleFav(S.cur);if(S.view==='fav')render()}if(e.target.closest('#nowClose'))stop()};$('#nowVLC').onclick=externalPlayback;
 try{navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>step(1))}catch{}
 
 /* ---------- Événements globaux ---------- */
@@ -695,6 +736,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='del'&&confirm('Supprimer cette playlist ?'))removePlaylist(id);return}
  if(e.target.closest('#goUrl')){const u=$('#inUrl').value.trim();if(!/^https?:\/\//i.test(u))return toast('Entre un lien commençant par http(s)://');addPlaylist({name:$('#inName').value.trim(),url:u});return}
  if(e.target.closest('#goText')){const t=$('#inText').value;if(!t.includes('#EXT'))return toast('Contenu M3U invalide');addPlaylist({name:$('#inName').value.trim()||'Playlist collée',text:t});return}
+ if(e.target.closest('#testHls')){play({name:'Démo publique HLS — Apple BipBop',group:'Diagnostic',url:'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',logo:'',demo:true});return}if(e.target.closest('#testMp4')){play({name:'Démo publique MP4 — Big Buck Bunny',group:'Diagnostic',url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',logo:'',demo:true});return}
  if(e.target.closest('#goDemo')){addPlaylist({name:'Démo',text:DEMO});return}
  if(e.target.closest('#rCopy')){const code=WORKER.replace('__KEY__',getKey());
   const ok=()=>toast('Code copié. Colle-le dans Cloudflare.',4000);
