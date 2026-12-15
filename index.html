@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="8.0.6">
+<meta name="lumio-version" content="8.0.7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -252,7 +252,7 @@ html,body{background:var(--bg)}body{background:radial-gradient(ellipse at 12% -8
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
  <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Sauvegarde</span><span>Classement</span><span>Vérification</span></div>
- <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 8.0.6 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div><div id="connectionWait" class="connection-wait" hidden><span id="connectionElapsed"></span><button class="btn sm g" id="cancelConnection">Annuler</button></div></div><div class="loading-footer">LUMIO 8.0.7 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
@@ -415,14 +415,14 @@ const sourceRouteMemory=new Map();let cancelImport=null;$('#cancelConnection').o
 function nativeImportBridge(){return window.webkit?.messageHandlers?.lumioImport||null}
 async function fetchNativePlaylist(url){
  const bridge=nativeImportBridge(),original=playlistURL(url);if(!bridge)throw Error('Import natif indisponible');
- const secure=new URL(original.href);secure.protocol='https:';
+ const source=new URL(original.href);
  let token='',cancelled=false;
  const wait=$('#connectionWait');wait.hidden=false;
  const close=()=>token?bridge.postMessage({action:'close',token}).catch(()=>{}):Promise.resolve();
  cancelImport=()=>{cancelled=true;close()};
  try{
-  loadingProgress(0,'Connexion native','Connexion HTTPS directe depuis Lumio iOS…');
-  const begin=await bridge.postMessage({action:'begin',url:secure.href});token=begin.token;if(cancelled)throw Error('Importation annulée.');
+  loadingProgress(0,'Connexion native','Connexion directe depuis Lumio iOS…');
+  const begin=await bridge.postMessage({action:'begin',url:source.href});token=begin.token;if(cancelled)throw Error('Importation annulée.');
   const start=performance.now();let info;
   while(true){
    if(cancelled)throw Error('Importation annulée.');
@@ -433,7 +433,7 @@ async function fetchNativePlaylist(url){
    if(info.ready)break;
    await new Promise(resolve=>setTimeout(resolve,300));
   }
-  const chunks=[],decoder=new TextDecoder(),parser=createM3UParser(secure.href,true);let offset=0,header='';
+  const chunks=[],decoder=new TextDecoder(),parser=createM3UParser(source.href,true);let offset=0,header='';
   while(offset<info.size){
    if(cancelled)throw Error('Importation annulée.');
    const part=await bridge.postMessage({action:'read',token,offset});const bytes=Uint8Array.from(atob(part.base64),c=>c.charCodeAt(0));
@@ -443,7 +443,7 @@ async function fetchNativePlaylist(url){
    displayCounts(parser.counts);loadingProgress(0,'Vérification du fichier','Détection des contenus téléchargés…',Math.min(.99,offset/info.size),fmtBytes(offset)+' transférés');await yieldUI();
   }
   const count=Object.values(parser.counts).reduce((a,b)=>a+b,0);if(!count||!/#EXTM3U|#EXTINF/i.test(header))throw Error('Playlist M3U non valide.');
-  return {blob:new Blob(chunks,{type:'application/x-mpegurl'}),base:secure.href,count};
+  return {blob:new Blob(chunks,{type:'application/x-mpegurl'}),base:source.href,count};
  }finally{await close();cancelImport=null;wait.hidden=true}
 }
 async function fetchText(url,{patient=false}={}){
@@ -598,7 +598,7 @@ function renderHome(){
 }
 function libraryLinks(full){return '<div class="library-links">'+[['fav','star','Favoris',number(S.favs.length)+' contenus'],['recent','clock','Historique',number(S.recent.length)+' contenus'],['playlists','folder','Playlists',number(S.playlists.length)+' sources'],...(full?[['settings','set','Réglages','Affichage et lecteur']]:[])].map(([v,i,t,d])=>'<button data-nav="'+v+'"><span class="tile-icon">'+ic(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span><span class="arrow">›</span></button>').join('')+'</div>'}
 function renderMore(){
- const p=S.playlists.find(x=>x.id===S.active);$('#body').innerHTML='<div class="profile-panel"><span class="avatar-mark">'+ic('lumio')+'</span><span><b>Ma bibliothèque Lumio</b><small>'+esc(p?.name||'Aucune source active')+' · '+number(S.channels.length)+' contenus</small></span></div>'+shortcuts([['playlists','folder','Playlists'],['recent','clock','Historique'],['fav','star','Favoris'],['sports','sport','Sports']])+importCard()+'<div class="import-buttons"><button class="btn" data-nav="playlists">Lien M3U</button><button class="btn g" id="quickFile">Fichier M3U</button><button class="btn g" id="quickRefresh">Actualiser</button></div><div class="section-head"><h2>Lecteur & diffusion</h2></div><div class="feature-grid"><button data-nav="settings">'+ic('play')+'<span><b>Lecteur automatique</b><small>Safari, HLS et MPEG-TS</small></span></button><button data-nav="settings">'+ic('set')+'<span><b>VLC</b><small>'+(nativeBridge()?'Moteur natif':'Lecteur externe')+'</small></span></button><button data-nav="settings">'+ic('grid')+'<span><b>Affichage</b><small>Grille ou liste</small></span></button><button data-nav="settings">'+ic('ref')+'<span><b>Réseau</b><small>Diagnostic de connexion</small></span></button></div><div class="section-head"><h2>Guide & personnalisation</h2></div><div class="library-links"><button id="quickEpg"><span class="tile-icon">'+ic('list')+'</span><span><b>Guide TV (EPG)</b><small>'+(epgLoaded?'Guide importé pour cette session':'Importer un fichier XMLTV')+'</small></span><span class="arrow">›</span></button><button data-nav="settings"><span class="tile-icon">'+ic('set')+'</span><span><b>Réglages avancés</b><small>Lecteur, réseau et données</small></span><span class="arrow">›</span></button></div><div class="section-head"><h2>Assistance</h2></div>'+libraryLinks(true)+'<div class="hint">Lumio Aurora · 8.0.6 · bibliothèque locale</div>';
+ const p=S.playlists.find(x=>x.id===S.active);$('#body').innerHTML='<div class="profile-panel"><span class="avatar-mark">'+ic('lumio')+'</span><span><b>Ma bibliothèque Lumio</b><small>'+esc(p?.name||'Aucune source active')+' · '+number(S.channels.length)+' contenus</small></span></div>'+shortcuts([['playlists','folder','Playlists'],['recent','clock','Historique'],['fav','star','Favoris'],['sports','sport','Sports']])+importCard()+'<div class="import-buttons"><button class="btn" data-nav="playlists">Lien M3U</button><button class="btn g" id="quickFile">Fichier M3U</button><button class="btn g" id="quickRefresh">Actualiser</button></div><div class="section-head"><h2>Lecteur & diffusion</h2></div><div class="feature-grid"><button data-nav="settings">'+ic('play')+'<span><b>Lecteur automatique</b><small>Safari, HLS et MPEG-TS</small></span></button><button data-nav="settings">'+ic('set')+'<span><b>VLC</b><small>'+(nativeBridge()?'Moteur natif':'Lecteur externe')+'</small></span></button><button data-nav="settings">'+ic('grid')+'<span><b>Affichage</b><small>Grille ou liste</small></span></button><button data-nav="settings">'+ic('ref')+'<span><b>Réseau</b><small>Diagnostic de connexion</small></span></button></div><div class="section-head"><h2>Guide & personnalisation</h2></div><div class="library-links"><button id="quickEpg"><span class="tile-icon">'+ic('list')+'</span><span><b>Guide TV (EPG)</b><small>'+(epgLoaded?'Guide importé pour cette session':'Importer un fichier XMLTV')+'</small></span><span class="arrow">›</span></button><button data-nav="settings"><span class="tile-icon">'+ic('set')+'</span><span><b>Réglages avancés</b><small>Lecteur, réseau et données</small></span><span class="arrow">›</span></button></div><div class="section-head"><h2>Assistance</h2></div>'+libraryLinks(true)+'<div class="hint">Lumio Aurora · 8.0.7 · bibliothèque locale</div>';
 }
 function epgDate(value){const m=String(value||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-])(\d{2})(\d{2})/);if(!m)return NaN;return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))-(m[7]==='+'?1:-1)*(+m[8]*60+ +m[9])*60000}
 function programFor(c){const now=Date.now();return (epg.get(c.id)||[]).find(p=>p.start<=now&&p.stop>now)}
@@ -677,7 +677,7 @@ function renderPlaylists(){
    <div class="row" style="margin-top:12px"><label class="btn g sm">${ic('up')} Choisir un fichier .m3u<input type="file" id="inFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden></label><button class="btn g sm" id="goDemo">Essayer avec une démo</button></div>
    <textarea class="field" id="inText" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Groupe&quot;,Ma chaîne&#10;https://…"></textarea>
    <div class="row" style="margin-top:10px"><button class="btn sm" id="goText">Importer le texte</button></div></details>
-  <div class="hint">${nativeImportBridge()?"Import HTTPS natif actif : téléchargement direct par iOS, sans proxy public. Pour une source HTTP uniquement, importe un fichier M3U.":"Les liens HTTP sont essayés en HTTPS sans changer les identifiants ni le format demandé. Les liens contenant des identifiants ne sont pas envoyés aux proxies publics."}</div><div class="import-error" id="importError" hidden><b>Importation impossible</b><p id="importErrorText" role="alert"></p><div class="row"><button class="btn sm" id="retryPatient">Réessayer en mode patient</button><button class="btn sm g" id="openOriginalM3U">Télécharger dans Safari</button><button class="btn sm g" id="openSecureM3U">Ouvrir le lien HTTPS</button><button class="btn sm g" id="chooseM3UFile">Importer le fichier M3U</button></div><div class="hint">Télécharger dans Safari ouvre le lien original hors du lecteur web. Si le fichier est téléchargé, retrouve-le dans Fichiers → Téléchargements, puis importe-le ici. N’utilise que des sources autorisées.</div></div></div>
+  <div class="hint">${nativeImportBridge()?"Import natif actif : téléchargement direct par iOS, sans proxy public. Le domaine HTTP configuré nécessite ta confirmation.":"Les liens HTTP sont essayés en HTTPS sans changer les identifiants ni le format demandé. Les liens contenant des identifiants ne sont pas envoyés aux proxies publics."}</div><div class="import-error" id="importError" hidden><b>Importation impossible</b><p id="importErrorText" role="alert"></p><div class="row"><button class="btn sm" id="retryPatient">Réessayer en mode patient</button><button class="btn sm g" id="openOriginalM3U">Télécharger dans Safari</button><button class="btn sm g" id="openSecureM3U">Ouvrir le lien HTTPS</button><button class="btn sm g" id="chooseM3UFile">Importer le fichier M3U</button></div><div class="hint">Télécharger dans Safari ouvre le lien original hors du lecteur web. Si le fichier est téléchargé, retrouve-le dans Fichiers → Téléchargements, puis importe-le ici. N’utilise que des sources autorisées.</div></div></div>
  <div class="panel"><h3>Mes playlists</h3>${rows||'<p class="d" style="margin:8px 0 0">Aucune playlist pour le moment.</p>'}</div>`;
 }
 let localTestURL=null;
@@ -701,7 +701,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 8.0.6 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 8.0.7 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
