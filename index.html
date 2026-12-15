@@ -600,9 +600,9 @@ function releaseEngine(){
  vid.pause();vid.removeAttribute('src');vid.load();$('#bQ').style.display='none';$('#qmenu').classList.remove('show');
 }
 function fail(msg,det){
- clearTimeout(loadT);const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
+ clearTimeout(loadT);$('#engineStatus').textContent='Lecture indisponible';const mixed=location.protocol==='https:'&&S.cur&&/^http:/i.test(S.cur.url);
  const explanation=mixed&&!S.relay?'Flux HTTP non sécurisé : Safari exige une source HTTPS compatible.':msg||'Aucun moteur n’a pu lire ce flux. Le format, les codecs ou le serveur peuvent être en cause.';
- const details=session?.errors?.join(' · ')||det||'';
+ const details=[...(session?.errors||[]),det].filter(Boolean).join(' · ');
  ov('<div class="err playback-error"><b>Lecture indisponible</b><p>'+esc(explanation)+'</p>'+(details?'<small>'+esc(details.slice(0,220))+'</small>':'')+'<div class="error-actions"><button class="btn sm" id="retry">'+ic('ref')+' Réessayer</button><button class="btn sm g" id="externalVLC">Ouvrir dans VLC</button><button class="btn sm g" id="copyStream">Copier le lien</button><button class="btn sm g" data-nav="settings">Diagnostic</button></div></div>');setPP();
 }
 function externalPlayback(){if(!S.cur)return;const u=S.cur.url;if(!/^(https?|rtsp|rtmp):\/\//i.test(u))return toast('Adresse de lecture non valide');location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u)}
@@ -660,11 +660,11 @@ function nextEngine(run,reason){
    const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30,manifestLoadingMaxRetry:1});
    engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(current())engine.loadSource(run.url)});
    engine.on(Hls.Events.MANIFEST_PARSED,(_,d)=>{if(current()){buildQ(d.levels);start()}});
-   engine.on(Hls.Events.ERROR,(_,d)=>{if(!current()||!d.fatal)return;const status=d.response?.code;if(status===401||status===403){run.failed=true;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<1){engine.recoverMediaError();return}fallback(d.details||'erreur HLS')});
+   engine.on(Hls.Events.ERROR,(_,d)=>{if(!current()||!d.fatal)return;const status=d.response?.code;if(status===401||status===403){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&retry++<1){engine.recoverMediaError();return}fallback(d.details||'erreur HLS')});
    engine.attachMedia(vid);
   }else if(kind==='ts'||kind==='flv'){
    const engine=tsPlayer=mpegts.createPlayer({type:kind==='flv'?'flv':'mpegts',isLive:run.isLive,url:run.url},{enableWorker:false,enableStashBuffer:true,stashInitialSize:384,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:false});
-   engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){run.failed=true;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
+   engine.on(mpegts.Events.ERROR,(type,detail,info)=>{if(!current())return;const status=info?.code;if(status===401||status===403){run.failed=true;switching=true;activeEngine=null;releaseEngine();switching=false;clearTimeout(loadT);fail('Accès refusé par le fournisseur. Vérifie ton abonnement et tes identifiants.','HTTP '+status);return}fallback(String(detail||type||'erreur MPEG-TS'))});
    engine.attachMediaElement(vid);engine.load();start();
   }else{vid.src=run.url;start()}
  }catch(e){fallback(e.name||'moteur indisponible')}
@@ -702,7 +702,7 @@ function fullscreen(){
  else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen();
 }
 vid.addEventListener('playing',()=>{if(switching||!session||session.failed)return;clearTimeout(loadT);ov('');setPP();poke();$('#engineStatus').textContent=(activeEngine?.name||'Lecteur')+' · lecture active';if(!session.played){session.played=true;if(S.cur&&!diagnosticMode){S.recent=[S.cur,...S.recent.filter(r=>r.url!==S.cur.url)].slice(0,30);ls.set('recent',S.recent);renderNav()}}});
-vid.addEventListener('waiting',()=>{if(!switching&&session&&!session.failed&&!$('#ov .err')){ov(spinner);clearTimeout(loadT);const run=session,attempt=loadingAttempt;loadT=setTimeout(()=>{if(session===run&&attempt===loadingAttempt&&vid.readyState<3)nextEngine(run,'mise en mémoire tampon prolongée')},22000)}});
+vid.addEventListener('waiting',()=>{if(!switching&&session&&!session.failed&&!$('#ov .err')&&!$('#ov .attempt-status')){ov(spinner);clearTimeout(loadT);const run=session,attempt=loadingAttempt;loadT=setTimeout(()=>{if(session===run&&attempt===loadingAttempt&&vid.readyState<3)nextEngine(run,'mise en mémoire tampon prolongée')},22000)}});
 vid.addEventListener('pause',()=>{setPP();stage.classList.add('show')});
 vid.addEventListener('play',setPP);
 vid.addEventListener('error',()=>{if(!switching&&session&&!session.failed&&activeEngine?.kind==='native'&&vid.getAttribute('src')&&vid.error)nextEngine(session,'Safari · code '+vid.error.code)});
