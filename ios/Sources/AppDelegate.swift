@@ -25,6 +25,7 @@ final class LibraryController: UIViewController, WKScriptMessageHandler, WKNavig
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
         config.userContentController.add(self, name: "lumioPlayer")
+        config.userContentController.addScriptMessageHandler(NativePlaylistImport(), contentWorld: .page, name: "lumioImport")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.isOpaque = false
