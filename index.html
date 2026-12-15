@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e16">
-<meta name="lumio-version" content="7.2.0">
+<meta name="lumio-version" content="7.3.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumio TV">
@@ -196,6 +196,8 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
 .collection-count{position:absolute;top:9px;right:9px;background:#0b141eea;border:1px solid #ffffff20;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:700;color:#c9f5e8}.list .collection-count{position:static;order:3;flex:none;font-size:10px}.series-heading{padding:14px 0 18px}.series-heading h2{margin:14px 0 4px;font-size:22px}.series-heading p{margin:0;color:var(--m);font-size:13px}.seek-box{display:flex;align-items:center;gap:8px;padding:12px 14px 3px;color:var(--m);font-size:11px;font-variant-numeric:tabular-nums}.seek-box input{width:0;flex:1;accent-color:var(--a)}
 /* Lumio 7.1 — démarrage et import */
 .lumio-loading{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 75% 15%,#19433e 0,transparent 52%),#090e16;padding:calc(22px + var(--sat)) 20px calc(22px + var(--sab));color:#f2f5fa}.lumio-loading[hidden]{display:none}.loading-shell{width:min(100%,460px);min-width:0;display:flex;flex-direction:column;gap:46px}.loading-brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:-.05em}.loading-brand span{display:block;color:#a6c0c6;font-size:9px;letter-spacing:.14em;font-weight:700;margin-top:3px}.loading-logo{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;background:#30d3b0;color:#09221e;box-shadow:0 12px 40px #30d3b02b}.loading-logo svg{width:27px;height:27px;fill:currentColor}.loading-content{padding:24px;border:1px solid #2b444e;background:#111b29cc;border-radius:22px;box-shadow:0 22px 65px #0003}.loading-kicker{font-size:10px;font-weight:800;letter-spacing:.17em;color:#7cebd3}.loading-content h2{font-size:26px;line-height:1.15;letter-spacing:-.04em;margin:12px 0}.loading-content p{font-size:13px;color:#a9bacb;line-height:1.55;min-height:42px;margin:0 0 25px;overflow-wrap:anywhere}.loading-meter{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#c4d2de;margin-bottom:10px}.loading-meter strong{color:#7cebd3;font-size:15px;font-variant-numeric:tabular-nums}.loading-content progress{display:block;width:100%;height:10px;border:0;border-radius:20px;overflow:hidden;appearance:none;-webkit-appearance:none;background:#273746;color:#30d3b0;accent-color:#30d3b0}.loading-content progress::-webkit-progress-bar{background:#273746;border-radius:20px}.loading-content progress::-webkit-progress-value{background:linear-gradient(90deg,#21b995,#74eacb);border-radius:20px}.loading-content progress::-moz-progress-bar{background:#30d3b0;border-radius:20px}.loading-content progress:not([value]){background:linear-gradient(90deg,#273746 20%,#30d3b0 48%,#273746 76%);background-size:230% 100%;animation:lumioLoad 1.4s linear infinite}.loading-content progress:not([value])::-webkit-progress-bar{background:transparent}@keyframes lumioLoad{to{background-position:-230% 0}}.loading-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:20px}.loading-steps[hidden]{display:none}.loading-steps span{font-size:10px;overflow-wrap:anywhere;color:#8da2b6;border-top:2px solid #304153;padding-top:7px}.loading-steps span.active{color:#a1f2de;border-color:#30d3b0}.loading-steps span.done{color:#b4d7cf;border-color:#247d6b}.loading-count{font-size:12px;color:#abc4cf;font-variant-numeric:tabular-nums;margin-top:16px;min-height:16px}.loading-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.1em;color:#8ea3b8;font-weight:700}.loading-footer span{letter-spacing:0;font-weight:500}.loading-lock{overflow:hidden!important}@media(prefers-reduced-motion:reduce){.loading-content progress:not([value]){animation:none}}@media(max-width:370px){.loading-content{padding:18px}.loading-steps span{font-size:9px}}
+/* Lumio 7.3 — cinematic identity */
+.lumio-loading{isolation:isolate;background:#070c14;overflow:auto}.splash-atmosphere{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 50% 20%,#123b3c 0,transparent 58%)}.splash-orb{position:absolute;width:60vw;min-width:260px;aspect-ratio:1;border-radius:50%;filter:blur(75px);opacity:.28;animation:orbDrift 7s ease-in-out infinite alternate}.orb-one{background:#1ee0b6;top:-25%;left:-20%}.orb-two{background:#5770ff;right:-25%;bottom:-15%;animation-delay:-3s}.splash-grid{position:absolute;inset:0;background-image:linear-gradient(#b1fff00a 1px,transparent 1px),linear-gradient(90deg,#b1fff00a 1px,transparent 1px);background-size:45px 45px;mask-image:radial-gradient(ellipse at center,#000,transparent 75%)}.loading-shell{gap:20px;position:relative}.loading-brand{flex-direction:column;justify-content:center;text-align:center;gap:12px;animation:brandReveal .85s cubic-bezier(.16,1,.3,1) both}.splash-mark{width:128px;height:128px;position:relative;display:grid;place-items:center}.loading-logo{width:86px;height:86px;border-radius:26px;background:linear-gradient(145deg,#9ffce5,#29cbaa 70%,#169a85);box-shadow:0 0 45px #32dbad50,inset 0 1px 2px #fff8;animation:markReveal .9s cubic-bezier(.16,1,.3,1) both}.loading-logo svg{width:54px;height:54px;fill:none;stroke:none}.splash-ring{position:absolute;inset:5px;border:1px solid #68f6d23a;border-top-color:#a6ffe4;border-right-color:transparent;border-radius:50%;animation:orbit 2.8s linear infinite}.ring-two{inset:-5px;border:1px dashed #91fce129;border-bottom-color:#91fce1a0;animation-duration:6s;animation-direction:reverse}.splash-word{font-size:52px;font-weight:800;letter-spacing:-.08em;line-height:1}.splash-word span{margin-top:9px;font-size:9px;letter-spacing:.25em}.loading-content{background:#101a28e8;border-color:#263e49;backdrop-filter:blur(15px);animation:panelReveal .65s .12s both;padding:22px}.loading-content h2{font-size:23px;margin:9px 0}.loading-content p{margin-bottom:17px;min-height:0}.loading-content progress{height:8px}.loading-steps{margin-top:13px}.loading-count{margin-top:11px}.loading-footer{padding:0 3px}.live-stats{margin-top:17px;border-top:1px solid #ffffff10;padding-top:13px}.live-stats[hidden]{display:none}.stats-total{display:flex;justify-content:space-between;align-items:baseline;color:#a8c0ce;font-size:12px;gap:10px}.stats-total strong{font-size:27px;color:#a1f2de;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.stats-grid>div{background:#172435;border:1px solid #283a4b;border-radius:10px;display:flex;flex-direction:column;gap:5px;align-items:center;padding:9px 2px;min-width:0}.stats-grid svg{width:17px;height:17px;color:#79ddc8}.stats-grid strong{font-size:clamp(11px,3.8vw,16px);font-variant-numeric:tabular-nums;letter-spacing:-.04em}.stats-grid span{font-size:9px;color:#b1bfce}.logo svg{width:29px;height:29px;fill:none;stroke:none;color:#08241f}.loading-shell:has(.live-stats:not([hidden])) .splash-mark{width:85px;height:85px}.loading-shell:has(.live-stats:not([hidden])) .loading-logo{width:62px;height:62px;border-radius:18px}.loading-shell:has(.live-stats:not([hidden])) .loading-logo svg{width:40px;height:40px}.loading-shell:has(.live-stats:not([hidden])) .splash-word{font-size:36px}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes orbDrift{to{transform:translate(18%,20%) scale(1.25)}}@keyframes brandReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes markReveal{from{opacity:0;transform:scale(.7) rotate(-12deg)}to{opacity:1;transform:none}}@keyframes panelReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media(max-height:700px){.loading-shell{gap:12px}.loading-brand{gap:6px}.splash-mark{width:88px;height:88px}.loading-logo{width:62px;height:62px}.loading-logo svg{width:40px;height:40px}.splash-word{font-size:36px}.loading-content{padding:16px}}@media(prefers-reduced-motion:reduce){.splash-orb,.splash-ring,.loading-brand,.loading-logo,.loading-content{animation:none!important}}
 </style>
 </head>
 <body>
@@ -205,6 +207,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
 <symbol id="i-series" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 3-5 3zM8 3h8M8 22h8"/></symbol>
 <symbol id="i-sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-2 5h-4l-2-5zM12 8V3m4 8 5-2m-7 7 3 4m-7-4-3 4m1-9L3 9"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-lumio" viewBox="0 0 64 64"><path d="M17 14v31a5 5 0 0 0 5 5h24" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M30 14a3 3 0 0 0-5 2.4v19.2a3 3 0 0 0 5 2.4l15-9.6a3 3 0 0 0 0-4.8z" fill="currentColor" stroke="none"/><circle cx="49" cy="14" r="3" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
 <symbol id="i-vol" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
@@ -230,16 +233,16 @@ body{background:radial-gradient(ellipse at 75% 0%,#152b36 0,transparent 36%),var
 </defs></svg>
 
 <div id="lumioLoading" class="lumio-loading" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
- <div class="loading-shell"><div class="loading-brand"><div class="loading-logo"><svg class="i"><use href="#i-play"/></svg></div><div>Lumio<span>TV · CINÉMA · SÉRIES</span></div></div>
+ <div class="splash-atmosphere" aria-hidden="true"><div class="splash-orb orb-one"></div><div class="splash-orb orb-two"></div><div class="splash-grid"></div></div><div class="loading-shell"><div class="loading-brand"><div class="splash-mark"><div class="splash-ring ring-one"></div><div class="splash-ring ring-two"></div><div class="loading-logo"><svg class="i"><use href="#i-lumio"/></svg></div></div><div class="splash-word">lumio<span>TV · CINÉMA · SÉRIES</span></div></div>
  <div class="loading-content"><div class="loading-kicker" id="loadingKicker">DÉMARRAGE</div><h2 id="loadingTitle">Ouverture de Lumio</h2><p id="loadingDetail" role="status" aria-live="polite">Préparation de ton espace multimédia…</p>
- <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression du chargement"></progress>
+ <div class="loading-meter"><span id="loadingPhase">Initialisation</span><strong id="loadingPercent">•••</strong></div><progress id="loadingProgress" max="100" aria-label="Progression de l’étape en cours"></progress>
  <div id="loadingSteps" class="loading-steps" hidden><span>Source</span><span>Analyse</span><span>Classement</span><span>Enregistrement</span></div>
- <div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.2 <span>Ton univers, au même endroit.</span></div></div>
+ <div id="liveStats" class="live-stats" hidden><div class="stats-total"><span>Contenus détectés</span><strong id="countAll">0</strong></div><div class="stats-grid"><div><svg class="i"><use href="#i-tv"/></svg><strong id="countLive">0</strong><span>Chaînes TV</span></div><div><svg class="i"><use href="#i-film"/></svg><strong id="countMovies">0</strong><span>Films</span></div><div><svg class="i"><use href="#i-series"/></svg><strong id="countSeries">0</strong><span>Épisodes</span></div><div><svg class="i"><use href="#i-sport"/></svg><strong id="countSports">0</strong><span>Sports</span></div></div></div><div class="loading-count" id="loadingCount"></div></div><div class="loading-footer">LUMIO 7.3 <span>Ton univers, au même endroit.</span></div></div>
 </div>
 <noscript><p style="padding:24px">Active JavaScript pour utiliser Lumio.</p><style>#lumioLoading{display:none}</style></noscript>
 <div class="app">
  <aside class="side">
-  <div class="brand"><div class="logo"><svg class="i"><use href="#i-play"/></svg></div><div>Lumio TV<small>LECTEUR IPTV</small></div></div>
+  <div class="brand"><div class="logo"><svg class="i"><use href="#i-lumio"/></svg></div><div>Lumio TV<small>LECTEUR IPTV</small></div></div>
   <div id="navSide"></div>
   <div class="sp"></div>
   <div class="pl-chip" id="plChip"></div>
@@ -334,31 +337,39 @@ const favSet=()=>new Set(S.favs.map(c=>c.url));
 
 /* ---------- Chargement ---------- */
 const loadUI=$('#lumioLoading'),yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
-let loadMode='boot';
-function showLoading(mode,title){loadMode=mode;loadUI.hidden=false;document.body.classList.add('loading-lock');$('.app').inert=true;$('#navBottom').inert=true;$('#loadingKicker').textContent=mode==='boot'?'DÉMARRAGE':mode==='refresh'?'ACTUALISATION':'IMPORT M3U';$('#loadingTitle').textContent=title;$('#loadingSteps').hidden=true;loadingProgress(-1,'Initialisation','Préparation…',null,'');}
+let loadMode='boot',bootStart=performance.now();
+const emptyCounts=()=>({live:0,movies:0,series:0,sports:0});
+function displayCounts(counts){$('#liveStats').hidden=false;let total=0;for(const [kind,id] of [['live','countLive'],['movies','countMovies'],['series','countSeries'],['sports','countSports']]){total+=counts[kind];$('#'+id).textContent=counts[kind].toLocaleString('fr-FR')}$('#countAll').textContent=total.toLocaleString('fr-FR')}
+function showLoading(mode,title){loadMode=mode;loadUI.hidden=false;displayCounts(emptyCounts());$('#liveStats').hidden=mode==='boot';document.body.classList.add('loading-lock');$('.app').inert=true;$('#navBottom').inert=true;$('#loadingKicker').textContent=mode==='boot'?'DÉMARRAGE':mode==='refresh'?'ACTUALISATION':'IMPORT M3U';$('#loadingTitle').textContent=title;$('#loadingSteps').hidden=true;loadingProgress(-1,'Initialisation','Préparation…',null,'');}
 function loadingProgress(step,phase,detail,fraction=null,count=''){const p=$('#loadingProgress');$('#loadingPhase').textContent=phase;$('#loadingDetail').textContent=detail;$('#loadingCount').textContent=count;if(fraction===null||!Number.isFinite(fraction)){p.removeAttribute('value');$('#loadingPercent').textContent='•••'}else{const percent=Math.round(Math.max(0,Math.min(1,fraction))*100);p.value=percent;$('#loadingPercent').textContent=percent+' %'}const steps=$('#loadingSteps');steps.hidden=step<0;Array.from(steps.children).forEach((el,i)=>{el.classList.toggle('active',i===step);el.classList.toggle('done',i<step)})}
 function hideLoading(){loadUI.hidden=true;document.body.classList.remove('loading-lock');$('.app').inert=false;$('#navBottom').inert=false}
 function fmtBytes(n){return n>=1048576?(n/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.round(n/1024).toLocaleString('fr-FR')+' Ko'}
 /* ---------- Parser M3U ---------- */
-async function parseM3U(text){
- const out=[];let cur=null;
- let cursor=0,lines=0;while(cursor<text.length){
-  const end=text.indexOf('\n',cursor),raw=text.slice(cursor,end<0?text.length:end);cursor=end<0?text.length:end+1;
-  if(++lines%5000===0){loadingProgress(1,'Analyse','Lecture des entrées de la playlist…',cursor/text.length,out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI()}
-
-  const l=raw.trim();if(!l)continue;
-  if(l.startsWith('#EXTINF')){
-   const a={};l.replace(/([\w-]+)="([^"]*)"/g,(_,k,v)=>{a[k.toLowerCase()]=v;return''});
-   let ci=-1,quoted=false;for(let i=0;i<l.length;i++){if(l[i]==='"')quoted=!quoted;else if(l[i]===','&&!quoted){ci=i;break}}
-   cur={name:(ci>-1?l.slice(ci+1).trim():'')||a['tvg-name']||'Sans nom',logo:a['tvg-logo']||'',group:a['group-title']||'Autres',id:a['tvg-id']||''};
-  }else if(l.startsWith('#EXTGRP:')){if(cur)cur.group=l.slice(8).trim()||cur.group}
+function safeMediaURL(value,base){if(!value)return '';try{const u=base?new URL(value,base):new URL(value);return /^(https?|rtmp|rtsp):$/.test(u.protocol)?u.href:''}catch{return ''}}
+function createM3UParser(base){
+ const out=[],counts=emptyCounts();let cur=null,tail='';
+ function push(c){out.push(c);counts[category(c)]++}
+ function line(raw){
+  const l=raw.trim();if(!l)return;
+  if(/^#EXTINF:/i.test(l)){
+   const a={};l.replace(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g,(_,k,d,q,b)=>{a[k.toLowerCase()]=d??q??b??'';return ''});
+   let ci=-1,quote='';for(let i=0;i<l.length;i++){const ch=l[i];if(quote){if(ch===quote)quote=''}else if(ch==='"'||ch==="'")quote=ch;else if(ch===','){ci=i;break}}
+   cur={name:(ci>-1?l.slice(ci+1).trim():'')||a['tvg-name']||'Sans nom',logo:safeMediaURL(a['tvg-logo']||a['logo']||a['tvg-icon']||a['poster'],base),group:a['group-title']||'Autres',id:a['tvg-id']||''};
+  }else if(/^#EXTGRP:/i.test(l)){if(cur)cur.group=l.slice(8).trim()||cur.group}
   else if(l[0]!=='#'){
-   if(cur){cur.url=l;if(/^(https?|rtmp|rtsp):\/\//i.test(l))out.push(cur);cur=null}
-   else if(/^(https?|rtmp|rtsp):/i.test(l))out.push({name:l,url:l,group:'Autres',logo:'',id:''});
+   if(cur){const url=safeMediaURL(l,base);if(url){cur.url=url;push(cur)}cur=null}
+   else if(/^(https?|rtmp|rtsp):/i.test(l)){const url=safeMediaURL(l);if(url)push({name:l,url,group:'Autres',logo:'',id:''})}
   }
  }
- loadingProgress(1,'Analyse terminée','Toutes les entrées ont été analysées.',1,out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI();return out;
+ function feed(chunk,final=false){const data=tail+chunk;let start=0,end;while((end=data.indexOf('\n',start))!==-1){line(data.slice(start,end));start=end+1}tail=data.slice(start);if(final&&tail){line(tail);tail=''}}
+ return {out,counts,feed};
 }
+async function parseM3U(text,base){
+ const parser=createM3UParser(base),step=262144;
+ for(let i=0;i<text.length;i+=step){const end=Math.min(i+step,text.length);parser.feed(text.slice(i,end),end===text.length);displayCounts(parser.counts);loadingProgress(1,'Analyse','Lecture des entrées de la playlist…',end/text.length,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');await yieldUI()}
+ loadingProgress(1,'Analyse terminée','Toutes les entrées ont été analysées.',1,parser.out.length.toLocaleString('fr-FR')+' contenus détectés');return parser.out;
+}
+
 const DEMO=`#EXTM3U
 #EXTINF:-1 group-title="Démo HLS",Big Buck Bunny
 https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
@@ -382,14 +393,14 @@ async function fetchText(url){
   const ctl=new AbortController();let timeout;const arm=()=>{clearTimeout(timeout);timeout=setTimeout(()=>ctl.abort(),30000)};arm();
   try{
    loadingProgress(0,'Connexion','Connexion à la source M3U'+(index?' · nouvelle tentative':'')+'…');const r=await fetch(u,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);
-   const length=Number(r.headers.get('content-length'));const encoding=r.headers.get('content-encoding');const total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,t='';
+   const length=Number(r.headers.get('content-length'));const encoding=r.headers.get('content-encoding');const total=length>0&&(!encoding||encoding==='identity')?length:null;let bytes=0,t='';const parser=createM3UParser(url);displayCounts(parser.counts);
    if(r.body&&r.body.getReader&&typeof TextDecoder!=='undefined'){
     const reader=r.body.getReader(),decoder=new TextDecoder(),chunks=[];let last=0;
-    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;chunks.push(decoder.decode(value,{stream:true}));if(performance.now()-last>100){last=performance.now();loadingProgress(0,'Téléchargement','Réception du contenu de la playlist…',total&&bytes<=total?Math.min(.99,bytes/total):null,fmtBytes(bytes)+(total&&bytes<=total?' / '+fmtBytes(total):'')+' reçus')}}
-    chunks.push(decoder.decode());t=chunks.join('');
-   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();t=await r.text()}
+    while(true){arm();const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;const decoded=decoder.decode(value,{stream:true});chunks.push(decoded);parser.feed(decoded);if(performance.now()-last>100){last=performance.now();displayCounts(parser.counts);loadingProgress(0,'Téléchargement','Réception du contenu de la playlist…',total&&bytes<=total?Math.min(.99,bytes/total):null,fmtBytes(bytes)+(total&&bytes<=total?' / '+fmtBytes(total):'')+' reçus')}}
+    const end=decoder.decode();chunks.push(end);parser.feed(end,true);t=chunks.join('');
+   }else{loadingProgress(0,'Téléchargement','Réception de la playlist…');arm();t=await r.text();for(let i=0;i<t.length;i+=262144){const end=Math.min(i+262144,t.length);parser.feed(t.slice(i,end),end===t.length);displayCounts(parser.counts);await yieldUI()}}
    if(!t.includes('#EXT'))throw new Error('Ce lien ne contient pas de playlist M3U');
-   loadingProgress(0,'Source reçue','Téléchargement terminé.',1,bytes?fmtBytes(bytes)+' reçus':'');await yieldUI();return t;
+   displayCounts(parser.counts);loadingProgress(0,'Source reçue','Téléchargement terminé.',1,bytes?fmtBytes(bytes)+' reçus':'');await yieldUI();return {text:t,channels:parser.out};
   }catch(e){err=e;errs.push((S.relay&&u.startsWith(S.relay)?'relais':'direct')+': '+(e.name==='AbortError'?'délai dépassé':e.message))}
   finally{clearTimeout(timeout)}
  }
@@ -400,17 +411,18 @@ async function fetchText(url){
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
 function savePl(){ls.set('playlists',S.playlists);ls.set('active',S.active)}
 async function buildCatalogAsync(ch){
- const result={live:[],movies:[],series:[],sports:[]},groups=new Map();
- for(let i=0;i<ch.length;i++){const c=ch[i],kind=category(c);if(!groups.has(c.group))groups.set(c.group,{region:region(c.group,'')});result[kind].push(c);if(i%4000===0){loadingProgress(2,'Classement','Organisation des chaînes, films, séries et sports…',i/ch.length,i.toLocaleString('fr-FR')+' / '+ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI()}}
+ const result={live:[],movies:[],series:[],sports:[]},groups=new Map(),logos=new Map(),ambiguous=new Set();
+ for(let i=0;i<ch.length;i++){const c=ch[i],kind=category(c);if(!groups.has(c.group))groups.set(c.group,{region:region(c.group,'')});result[kind].push(c);if(c.id&&c.logo){const key=c.id.trim().toLowerCase();if(logos.has(key)&&logos.get(key)!==c.logo)ambiguous.add(key);else logos.set(key,c.logo)}if(i%4000===0){loadingProgress(2,'Classement','Organisation des chaînes, films, séries et sports…',i/ch.length,i.toLocaleString('fr-FR')+' / '+ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI()}}
+ for(let i=0;i<ch.length;i++){const c=ch[i];if(!c.logo&&c.id&&category(c)==='live'){const k=c.id.trim().toLowerCase();if(!ambiguous.has(k)&&logos.has(k))c.logo=logos.get(k)}if(i%10000===0)await yieldUI()}
  loadingProgress(2,'Classement terminé','Tous les contenus ont été organisés.',1,ch.length.toLocaleString('fr-FR')+' contenus classés');await yieldUI();return {result,groups};
 }
 function applyCatalog(ch,built){S.channels=ch;indexedSource=ch;indexed=built.result;groupMeta=built.groups;selectedSeries=null;S.country='Tous';S.group='Tous';S.q='';$('#q').value=''}
 async function addPlaylist({name,url,text,file}){
- if(S.loading)return false;S.loading=true;let success=false;showLoading('import','Ajout de ta playlist');await yieldUI();
+ if(S.loading)return false;S.loading=true;let success=false,streamed=null;showLoading('import','Ajout de ta playlist');await yieldUI();
  try{
   if(file){loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',null);text=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onprogress=e=>loadingProgress(0,'Lecture du fichier','Importation du fichier M3U…',e.lengthComputable?e.loaded/e.total:null,fmtBytes(e.loaded)+' lus');reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Impossible de lire ce fichier'));reader.onabort=()=>reject(new Error('Import annulé'));reader.readAsText(file)})}
-  else if(!text)text=await fetchText(url);
-  loadingProgress(1,'Analyse','Lecture du contenu M3U…',0,'0 contenu détecté');await yieldUI();const ch=await parseM3U(text);
+  else if(!text){const downloaded=await fetchText(url);text=downloaded.text;streamed=downloaded.channels}
+  loadingProgress(1,'Analyse',streamed?'Vérification des entrées reçues…':'Lecture du contenu M3U…',streamed?1:0,streamed?streamed.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');await yieldUI();const ch=streamed||await parseM3U(text,url);
   if(!ch.length)throw new Error('Aucun contenu trouvé dans cette playlist');
   const built=await buildCatalogAsync(ch);const id=Date.now().toString(36);
   if(!name){try{name=url?new URL(url).hostname.replace(/^www\./,''):'Ma playlist'}catch{name='Ma playlist'}}
@@ -426,9 +438,9 @@ async function addPlaylist({name,url,text,file}){
 async function activate(id,refresh){
  const p=S.playlists.find(x=>x.id===id);if(!p||S.loading)return false;S.loading=true;let success=false;showLoading(refresh?'refresh':loadMode==='boot'?'boot':'import',refresh?'Actualisation de la playlist':'Chargement de ta bibliothèque');await yieldUI();
  try{
-  loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let text=refresh?null:await idb.get(id),downloaded=false;
-  if(!text){if(!p.url)throw new Error('Playlist locale introuvable');text=await fetchText(p.url);downloaded=true}
-  loadingProgress(1,'Analyse','Lecture du contenu M3U…',0,'0 contenu détecté');await yieldUI();const ch=await parseM3U(text);if(!ch.length)throw new Error('Aucun contenu trouvé dans la playlist');const built=await buildCatalogAsync(ch);
+  loadingProgress(0,'Source','Recherche de la playlist enregistrée…');let text=refresh?null:await idb.get(id),downloaded=false,streamed=null;
+  if(!text){if(!p.url)throw new Error('Playlist locale introuvable');const response=await fetchText(p.url);text=response.text;streamed=response.channels;downloaded=true}
+  loadingProgress(1,'Analyse',streamed?'Vérification des entrées reçues…':'Lecture du contenu M3U…',streamed?1:0,streamed?streamed.length.toLocaleString('fr-FR')+' contenus détectés':'0 contenu détecté');await yieldUI();const ch=streamed||await parseM3U(text,p.url);if(!ch.length)throw new Error('Aucun contenu trouvé dans la playlist');const built=await buildCatalogAsync(ch);
   loadingProgress(3,'Enregistrement','Préparation de ta bibliothèque…',null,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(downloaded)await idb.set(id,text);
   applyCatalog(ch,built);p.count=ch.length;if(refresh)p.updated=Date.now();S.active=id;savePl();success=true;
   loadingProgress(3,'Terminé','Ta bibliothèque est prête.',1,ch.length.toLocaleString('fr-FR')+' contenus');await yieldUI();if(refresh)toast('Playlist actualisée');
@@ -479,7 +491,7 @@ function renderNav(){
 }
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const ini=n=>(n.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('')||'TV').toUpperCase();
-function logoHTML(c){const h=hue(c.name||'TV');let image='';try{const u=new URL(c.logo);if(u.protocol==='https:'||(u.protocol==='http:'&&location.protocol!=='https:'))image='<img src="'+esc(u.href)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">'}catch{}return '<div class="lg" style="--h:'+h+'"><span class="ini">'+esc(ini(cleanName(c)))+'</span>'+image+'</div>'}
+function logoHTML(c){const h=hue(c.name||'TV');let image='';try{const u=new URL(c.logo);if(u.protocol==='http:'&&location.protocol==='https:')u.protocol='https:';if(u.protocol==='https:'||(u.protocol==='http:'&&location.protocol!=='https:'))image='<img src="'+esc(u.href)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">'}catch{}return '<div class="lg" style="--h:'+h+'"><span class="ini">'+esc(ini(cleanName(c)))+'</span>'+image+'</div>'}
 const match=c=>!S.q||norm(c.name).includes(S.q)||norm(c.group).includes(S.q);
 function items(){
  if(S.view==='fav')return S.favs.filter(match);
@@ -558,7 +570,7 @@ function renderSettings(){
   <div class="set"><div><b>Vider l'historique</b><span>${S.recent.length} chaînes récentes</span></div><button class="btn sm g" id="cRecent">Vider</button></div>
   <div class="set"><div><b>Supprimer les favoris</b><span>${S.favs.length} favoris</span></div><button class="btn sm g" id="cFav">Supprimer</button></div>
   <div class="set"><div><b>Tout réinitialiser</b><span>Playlists, favoris, réglages</span></div><button class="btn sm d" id="cAll">Réinitialiser</button></div></div>
- <div class="hint" style="text-align:center">Lumio 7.2 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
+ <div class="hint" style="text-align:center">Lumio 7.3 · lecteur multimédia · raccourcis : Espace, ↑ ↓, M, F</div>`;
 }
 function render(){
  renderNav();
@@ -755,7 +767,7 @@ window.addEventListener('online',checkOnReturn);
   if(S.active)await activate(S.active);
   else if(!S.playlists.length){S.view='playlists';render()}
  }catch(e){toast('Impossible de terminer le démarrage. '+(e.message||''),8000)}
- finally{hideLoading();loadMode='idle';bootComplete=true}
+ finally{const remaining=1100-(performance.now()-bootStart);if(remaining>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,remaining));hideLoading();loadMode='idle';bootComplete=true}
 })();
 
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
